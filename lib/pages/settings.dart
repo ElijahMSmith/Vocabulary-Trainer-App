@@ -5,6 +5,7 @@ import 'package:vocab_trainer_app/misc/db_helper.dart';
 import 'package:vocab_trainer_app/misc/shared_preferences_helper.dart';
 import 'package:vocab_trainer_app/models/term_list.dart';
 import 'package:vocab_trainer_app/pages/manage_sets.dart';
+import 'package:vocab_trainer_app/pages/notifications.dart';
 import 'package:vocab_trainer_app/widgets/miscellaneous/app_bar.dart';
 import 'package:vocab_trainer_app/widgets/miscellaneous/toast.dart';
 import 'package:vocab_trainer_app/widgets/overlays/confirmation_dialogue.dart';
@@ -68,7 +69,12 @@ class _SettingsState extends State<Settings> {
                   SettingsButton(
                     text: "Manage Notifications",
                     onPress: () {
-                      Toast.info('Notifications coming soon', context);
+                      Navigator.push<void>(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (context) => const NotificationsPage(),
+                        ),
+                      );
                     },
                   ),
                   SettingsButton(
@@ -85,10 +91,13 @@ class _SettingsState extends State<Settings> {
                         sp.updateCaseSensitiveGrading(newVal),
                   ),
                   SettingsButton(
-                    text: "Dark Theme (Coming Soon!)",
+                    text: "Dark Theme",
                     isSwitch: true,
-                    initialSwitchToggleState: sp.useDarkTheme,
-                    onSwitchChange: (newVal) => sp.updateUseDarkTheme(newVal),
+                    initialSwitchToggleState: termModel.useDarkTheme,
+                    onSwitchChange: (newVal) {
+                      sp.updateUseDarkTheme(newVal);
+                      termModel.setDarkTheme(newVal);
+                    },
                   ),
                   const SizedBox(height: 20),
                   const Text(
@@ -148,7 +157,7 @@ class _SettingsState extends State<Settings> {
               ),
             ),
           ),
-          backgroundColor: ThemeColors.accent,
+          backgroundColor: ThemeColors.background(context),
         );
       },
     );

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:vocab_trainer_app/misc/colors.dart';
 import 'package:vocab_trainer_app/misc/db_helper.dart';
+import 'package:vocab_trainer_app/misc/notification_service.dart';
 import 'package:vocab_trainer_app/misc/shared_preferences_helper.dart';
 import 'package:vocab_trainer_app/models/term.dart';
 import 'package:vocab_trainer_app/models/term_list.dart';
@@ -27,14 +28,16 @@ class App extends StatelessWidget {
         [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
     return ChangeNotifierProvider(
       create: (context) => TermListModel(),
-      child: MaterialApp(
-        title: 'Vocabulary Trainer App', // TODO: name change
-        theme: ThemeData(
-          primarySwatch: Colors.blue,
-          fontFamily: "Jost",
-          fontFamilyFallback: const ["Arial"],
-        ),
-        home: const Framework(),
+      child: Consumer<TermListModel>(
+        builder: (context, model, child) {
+          return MaterialApp(
+            title: 'Vocab Trainer',
+            theme: buildLightTheme(),
+            darkTheme: buildDarkTheme(),
+            themeMode: model.useDarkTheme ? ThemeMode.dark : ThemeMode.light,
+            home: const Framework(),
+          );
+        },
       ),
     );
   }
@@ -88,9 +91,14 @@ class _FrameworkState extends State<Framework> {
     await db.initialize();
     debugPrint("Loaded DB");
 
+    await NotificationService().initialize();
+    debugPrint("Loaded Notifications");
+
     Term.nextId = await db.getNextId();
     if (!mounted) return;
-    await Provider.of<TermListModel>(context, listen: false).loadTerms();
+    final model = Provider.of<TermListModel>(context, listen: false);
+    model.setDarkTheme(sp.useDarkTheme);
+    await model.loadTerms();
 
     timerOuter.cancel();
 
@@ -129,7 +137,7 @@ class _FrameworkState extends State<Framework> {
     if (loadingState != AppState.READY) return SplashScreen(loadingState);
 
     return Scaffold(
-      backgroundColor: ThemeColors.accent,
+      backgroundColor: ThemeColors.background(context),
       body: SizedBox.expand(
         child: PageView(
           controller: _pageController,
@@ -151,7 +159,10 @@ class _FrameworkState extends State<Framework> {
             topLeft: Radius.circular(20),
           ),
           boxShadow: [
-            BoxShadow(blurRadius: 5, color: Colors.black.withValues(alpha: .25))
+            BoxShadow(
+              blurRadius: 5,
+              color: Colors.black.withValues(alpha: .25),
+            )
           ],
         ),
         child: ClipRRect(
@@ -160,6 +171,7 @@ class _FrameworkState extends State<Framework> {
             topLeft: Radius.circular(20),
           ),
           child: BottomNavigationBar(
+            backgroundColor: ThemeColors.surface(context),
             items: <BottomNavigationBarItem>[
               createNavigationBarItem(Icons.add_circle_rounded, "Enter", 0),
               createNavigationBarItem(
@@ -172,8 +184,9 @@ class _FrameworkState extends State<Framework> {
             currentIndex: _pageIndex,
             showSelectedLabels: false,
             showUnselectedLabels: false,
-            selectedItemColor: ThemeColors.secondary,
-            unselectedItemColor: ThemeColors.black.withValues(alpha: .2),
+            selectedItemColor: ThemeColors.accentPurple(context),
+            unselectedItemColor:
+                ThemeColors.onSurface(context).withValues(alpha: .3),
           ),
         ),
       ),

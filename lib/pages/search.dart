@@ -269,7 +269,7 @@ class _SearchState extends State<Search> {
               ),
             ),
           ),
-          backgroundColor: ThemeColors.accent,
+          backgroundColor: ThemeColors.background(context),
         );
       },
     );

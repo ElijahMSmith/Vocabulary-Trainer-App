@@ -299,7 +299,7 @@ class _EnterState extends State<Enter> {
               ],
             ),
           ),
-          backgroundColor: ThemeColors.accent,
+          backgroundColor: ThemeColors.background(context),
         );
       },
     );

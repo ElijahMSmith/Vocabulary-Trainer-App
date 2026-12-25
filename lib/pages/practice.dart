@@ -228,7 +228,7 @@ class _PracticeState extends State<Practice> {
               ),
             ),
           ),
-          backgroundColor: ThemeColors.accent,
+          backgroundColor: ThemeColors.background(context),
         );
       },
     );

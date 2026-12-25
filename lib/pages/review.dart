@@ -178,24 +178,24 @@ class _ReviewingState extends State<Review> {
             : ThemeColors.secondary);
 
     return Scaffold(
-      backgroundColor: ThemeColors.accent,
+      backgroundColor: ThemeColors.background(context),
       appBar: AppBar(
-        backgroundColor: ThemeColors.primary,
+        backgroundColor: ThemeColors.surface(context),
         elevation: 0,
         centerTitle: true,
         title: Text(
           _appBarTitle(),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w500,
-            color: ThemeColors.black,
+            color: ThemeColors.onSurface(context),
           ),
         ),
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_rounded,
-            color: ThemeColors.black,
+            color: ThemeColors.onSurface(context),
           ),
         ),
       ),

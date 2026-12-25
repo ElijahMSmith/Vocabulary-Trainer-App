@@ -65,7 +65,7 @@ class ManageSetsPage extends StatelessWidget {
     return Consumer<TermListModel>(
       builder: (context, model, child) {
         return Scaffold(
-          backgroundColor: ThemeColors.accent,
+          backgroundColor: ThemeColors.background(context),
           appBar: ThemedAppBar(
             'Manage Sets',
             actionButton: IconButton(

@@ -35,6 +35,14 @@ class _SettingsButtonState extends State<SettingsButton> {
     super.initState();
   }
 
+  @override
+  void didUpdateWidget(covariant SettingsButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialSwitchToggleState != widget.initialSwitchToggleState) {
+      toggle = widget.initialSwitchToggleState;
+    }
+  }
+
   void handleSwitchChange(bool newValue) {
     setState(() {
       toggle = newValue;
@@ -42,11 +50,11 @@ class _SettingsButtonState extends State<SettingsButton> {
     });
   }
 
-  Widget buildActionItem() {
+  Widget buildActionItem(BuildContext context) {
     if (widget.isSwitch) {
       return Switch(
         value: toggle,
-        activeThumbColor: ThemeColors.secondary,
+        activeThumbColor: ThemeColors.accentPurple(context),
         onChanged: handleSwitchChange,
       );
     } else if (widget.dangerous) {
@@ -56,9 +64,9 @@ class _SettingsButtonState extends State<SettingsButton> {
         size: 36,
       );
     } else {
-      return const Icon(
+      return Icon(
         Icons.arrow_circle_right_outlined,
-        color: ThemeColors.secondary,
+        color: ThemeColors.accentPurple(context),
         size: 36,
       );
     }
@@ -71,13 +79,13 @@ class _SettingsButtonState extends State<SettingsButton> {
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         border: Border.all(
-          color: ThemeColors.black.withValues(alpha: .2),
+          color: ThemeColors.border(context, .2),
           width: 1,
         ),
         borderRadius: const BorderRadius.all(
           Radius.circular(10),
         ),
-        color: ThemeColors.primary,
+        color: ThemeColors.surface(context),
       ),
       clipBehavior: Clip.hardEdge,
       child: Material(
@@ -90,16 +98,19 @@ class _SettingsButtonState extends State<SettingsButton> {
           child: Row(
             children: [
               const SizedBox(width: 20),
-              Text(
-                widget.text,
-                style: TextStyle(
-                  fontWeight: FontWeight.w400,
-                  color: widget.dangerous ? ThemeColors.red : ThemeColors.black,
-                  fontSize: 20,
+              Expanded(
+                child: Text(
+                  widget.text,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w400,
+                    color: widget.dangerous
+                        ? ThemeColors.red
+                        : ThemeColors.onSurface(context),
+                    fontSize: 20,
+                  ),
                 ),
               ),
-              Expanded(child: Container()),
-              buildActionItem(),
+              buildActionItem(context),
               const SizedBox(width: 20),
             ],
           ),

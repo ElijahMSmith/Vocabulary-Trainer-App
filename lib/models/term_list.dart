@@ -9,6 +9,15 @@ class TermListModel with ChangeNotifier {
   final List<TermSet> sets = List.empty(growable: true);
   final LanguageTracker usageTracker = LanguageTracker();
   final DBHelper db = DBHelper();
+  bool _useDarkTheme = false;
+
+  bool get useDarkTheme => _useDarkTheme;
+
+  void setDarkTheme(bool enabled) {
+    if (_useDarkTheme == enabled) return;
+    _useDarkTheme = enabled;
+    notifyListeners();
+  }
 
   TermListModel();
 

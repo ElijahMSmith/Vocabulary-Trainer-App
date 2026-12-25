@@ -118,7 +118,7 @@ class _FreePlaySetupPageState extends State<FreePlaySetupPage> {
             poolSize == 0 ? 0 : parsedCount.clamp(1, poolSize);
 
         return Scaffold(
-          backgroundColor: ThemeColors.accent,
+          backgroundColor: ThemeColors.background(context),
           appBar: ThemedAppBar('Free Play'),
           body: Padding(
             padding: const EdgeInsets.all(14),
