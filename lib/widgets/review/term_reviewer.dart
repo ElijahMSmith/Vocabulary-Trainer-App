@@ -1,160 +1,437 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vocab_trainer_app/misc/colors.dart';
+import 'package:vocab_trainer_app/misc/shared_preferences_helper.dart';
+import 'package:vocab_trainer_app/models/review_options.dart';
+import 'package:vocab_trainer_app/models/term.dart';
+import 'package:vocab_trainer_app/widgets/miscellaneous/toast.dart';
 
 class TermReviewer extends StatefulWidget {
-  const TermReviewer({super.key});
+  final Term term;
+  final ReviewMode mode;
+  final bool promptIsTermToDef;
+  final List<String> setNames;
+  final bool affectSchedule;
+  final void Function({required bool isCorrect, required bool wasOverridden})
+      onResult;
+  final VoidCallback onSkip;
+
+  const TermReviewer({
+    super.key,
+    required this.term,
+    required this.mode,
+    required this.promptIsTermToDef,
+    required this.setNames,
+    required this.affectSchedule,
+    required this.onResult,
+    required this.onSkip,
+  });
 
   @override
   State<TermReviewer> createState() => _TermReviewerState();
 }
 
 class _TermReviewerState extends State<TermReviewer> {
-  TextEditingController translationInput = TextEditingController();
+  final TextEditingController _translationInput = TextEditingController();
+  final FocusNode _inputFocus = FocusNode();
+  final SPHelper _sp = SPHelper();
+
+  bool _submitted = false;
+  bool _isCorrect = false;
+  String _typedAnswer = '';
+
+  @override
+  void dispose() {
+    _translationInput.dispose();
+    _inputFocus.dispose();
+    super.dispose();
+  }
+
+  TermItem get _promptItem =>
+      widget.promptIsTermToDef ? widget.term.term : widget.term.definition;
+
+  TermItem get _answerItem =>
+      widget.promptIsTermToDef ? widget.term.definition : widget.term.term;
+
+  void _checkAnswer() {
+    final typed = _translationInput.text.trim();
+    if (typed.isEmpty) return;
+
+    final expected = _answerItem.item.trim();
+    final matches = _sp.caseSensitiveGrading
+        ? typed == expected
+        : typed.toLowerCase() == expected.toLowerCase();
+
+    _inputFocus.unfocus();
+    setState(() {
+      _typedAnswer = typed;
+      _isCorrect = matches;
+      _submitted = true;
+    });
+  }
+
+  String _nextSchedulePreview({required bool correct}) {
+    if (!widget.affectSchedule) return 'Schedule unchanged in Free Play.';
+    final schedule = _sp.schedule;
+    if (correct) {
+      final nextIndex = widget.term.scheduleIndex + 1;
+      if (nextIndex >= schedule.length) return 'Marked as learned!';
+      final days = schedule[nextIndex];
+      return 'Next review in $days ${days == 1 ? "day" : "days"}.';
+    }
+    if (_sp.resetAfterMiss) {
+      return 'Next review reset to Day ${schedule.isNotEmpty ? schedule.first : 0}.';
+    }
+    return 'Schedule unchanged on miss.';
+  }
 
   @override
   Widget build(BuildContext context) {
-    double screenWidth = MediaQuery.of(context).size.width;
-    double screenHeight = MediaQuery.of(context).size.height;
+    final isFreePlay = widget.mode == ReviewMode.freePlay;
+    final modeColor = isFreePlay ? ThemeColors.blue : ThemeColors.secondary;
 
-    return SizedBox(
-      width: screenWidth * 0.85,
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: modeColor,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  isFreePlay ? 'Free Play' : 'Scheduled',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              if (widget.setNames.isNotEmpty)
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    for (final name in widget.setNames.take(3))
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: ThemeColors.blue.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: ThemeColors.blue.withValues(alpha: 0.35),
+                          ),
+                        ),
+                        child: Text(
+                          name,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: ThemeColors.blue,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+            ],
+          ),
+          const SizedBox(height: 28),
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              IconButton(
-                icon: SvgPicture.asset(
-                  "assets/icons/play_audio.svg",
-                  width: 100,
-                  height: 100,
-                ),
-                onPressed: () {
-                  // TODO: Play TTS
+              InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: () {
+                  Toast.info('Audio playback coming soon', context);
                 },
-              ),
-              SizedBox(width: screenWidth * .05),
-              const Text(
-                "The word", // TODO
-                style: TextStyle(
-                  color: ThemeColors.black,
-                  fontWeight: FontWeight.w400,
-                  fontSize: 36,
-                ),
-              ),
-            ],
-          ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Invisible icon to create same spacing on the left
-              IconButton(
-                icon: SvgPicture.asset(
-                  "assets/icons/play_audio.svg",
-                  width: 100,
-                  height: 100,
-                  colorFilter: const ColorFilter.mode(
-                    ThemeColors.accent,
-                    BlendMode.srcIn,
+                child: Container(
+                  width: 68,
+                  height: 68,
+                  decoration: BoxDecoration(
+                    color: modeColor,
+                    borderRadius: BorderRadius.circular(18),
+                    boxShadow: [
+                      BoxShadow(
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                        color: modeColor.withValues(alpha: 0.25),
+                      ),
+                    ],
                   ),
-                ),
-                onPressed: null,
-              ),
-              SizedBox(width: screenWidth * .05),
-              const Text(
-                "The Language", // TODO
-                style: TextStyle(
-                  color: ThemeColors.black,
-                  fontWeight: FontWeight.w300,
-                  fontSize: 20,
-                ),
-              ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: TextField(
-              controller: translationInput,
-              autocorrect: false,
-              decoration: InputDecoration(
-                hintStyle: TextStyle(
-                  color: ThemeColors.black.withValues(alpha: .4),
-                  fontSize: 18,
-                  fontStyle: FontStyle.italic,
-                ),
-                border: const UnderlineInputBorder(
-                  borderSide: BorderSide(color: ThemeColors.black),
-                ),
-                suffixIcon: MaterialButton(
-                  shape: const CircleBorder(),
-                  minWidth: 0,
-                  onPressed: () {/*TODO - check the answer*/},
-                  child: Icon(
-                    Icons.arrow_forward_rounded,
-                    color: ThemeColors.black.withValues(alpha: .6),
-                    size: 25,
-                  ),
-                ),
-              ),
-              style: const TextStyle(
-                color: ThemeColors.black,
-                fontWeight: FontWeight.w500,
-                fontSize: 18,
-              ),
-            ),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              const Text(
-                "The Second Language", // TODO
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w300,
-                ),
-              ),
-              ElevatedButton(
-                onPressed: () {/*TODO - I was right*/},
-                style: ButtonStyle(
-                  backgroundColor:
-                      WidgetStateProperty.all<Color>(ThemeColors.blue),
-                  shape: WidgetStateProperty.all<RoundedRectangleBorder>(
-                    RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(50),
+                  padding: const EdgeInsets.all(14),
+                  child: SvgPicture.asset(
+                    "assets/icons/play_audio.svg",
+                    colorFilter: const ColorFilter.mode(
+                      Colors.white,
+                      BlendMode.srcIn,
                     ),
                   ),
                 ),
-                child: const Text("I Was Right"),
+              ),
+              const SizedBox(width: 18),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _promptItem.item,
+                      style: const TextStyle(
+                        color: ThemeColors.black,
+                        fontWeight: FontWeight.w500,
+                        fontSize: 34,
+                        height: 1.15,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _promptItem.language,
+                      style: TextStyle(
+                        color: ThemeColors.black.withValues(alpha: 0.65),
+                        fontWeight: FontWeight.w300,
+                        fontSize: 18,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
-          SizedBox(height: screenHeight * .05),
-          const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(height: 28),
+          TextField(
+            controller: _translationInput,
+            focusNode: _inputFocus,
+            enabled: !_submitted,
+            autofocus: true,
+            autocorrect: false,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) {
+              if (!_submitted) _checkAnswer();
+            },
+            decoration: InputDecoration(
+              hintText: 'Type your answer...',
+              hintStyle: TextStyle(
+                color: ThemeColors.black.withValues(alpha: .4),
+                fontSize: 18,
+                fontStyle: FontStyle.italic,
+              ),
+              border: const UnderlineInputBorder(
+                borderSide: BorderSide(color: ThemeColors.black, width: 1.5),
+              ),
+              focusedBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: modeColor, width: 2),
+              ),
+              suffixIcon: IconButton(
+                onPressed: _submitted ? null : _checkAnswer,
+                icon: Icon(
+                  Icons.arrow_forward_rounded,
+                  color: ThemeColors.black.withValues(alpha: .6),
+                  size: 26,
+                ),
+              ),
+            ),
+            style: const TextStyle(
+              color: ThemeColors.black,
+              fontWeight: FontWeight.w500,
+              fontSize: 22,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "You Typed: Something", // TODO
+                _answerItem.language,
                 style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w500,
-                  color: ThemeColors.black,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w300,
+                  color: ThemeColors.black.withValues(alpha: 0.7),
                 ),
               ),
-              Text(
-                "Correct Answer: Something Else", // TODO
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w500,
-                  color: ThemeColors.red,
+              if (!_submitted)
+                Text(
+                  'Use any keyboard',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: ThemeColors.black.withValues(alpha: 0.45),
+                  ),
                 ),
-              ),
             ],
-          )
+          ),
+          const SizedBox(height: 24),
+          if (!_submitted)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                TextButton(
+                  onPressed: widget.onSkip,
+                  child: Text(
+                    'Skip',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: ThemeColors.black.withValues(alpha: 0.55),
+                    ),
+                  ),
+                ),
+                ElevatedButton(
+                  onPressed: _checkAnswer,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: ThemeColors.blue,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 12,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(50),
+                    ),
+                  ),
+                  child: const Text(
+                    'Check Answer',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                  ),
+                ),
+              ],
+            )
+          else ...[
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: (_isCorrect ? ThemeColors.green : ThemeColors.red)
+                    .withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: (_isCorrect ? ThemeColors.green : ThemeColors.red)
+                      .withValues(alpha: 0.45),
+                  width: 1.4,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _isCorrect
+                        ? 'EXACT MATCH'
+                        : 'NOT QUITE — COMPARE YOUR ANSWER',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.5,
+                      color: _isCorrect ? ThemeColors.green : ThemeColors.red,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  if (_isCorrect)
+                    Text(
+                      _answerItem.item,
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
+                        color: ThemeColors.black,
+                      ),
+                    )
+                  else ...[
+                    Text(
+                      'You typed: $_typedAnswer',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w400,
+                        color: ThemeColors.black,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Correct: ${_answerItem.item}',
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: ThemeColors.red,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 8),
+                  Text(
+                    _nextSchedulePreview(correct: _isCorrect),
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: ThemeColors.black.withValues(alpha: 0.6),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                if (!_isCorrect) ...[
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => widget.onResult(
+                        isCorrect: true,
+                        wasOverridden: true,
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: ThemeColors.black,
+                        backgroundColor: ThemeColors.primary,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        side: BorderSide(
+                          color: ThemeColors.black.withValues(alpha: 0.2),
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(50),
+                        ),
+                      ),
+                      child: const Text(
+                        'I Was Right',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () => widget.onResult(
+                      isCorrect: _isCorrect,
+                      wasOverridden: false,
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: ThemeColors.blue,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(50),
+                      ),
+                    ),
+                    child: const Text(
+                      'Next Term →',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );

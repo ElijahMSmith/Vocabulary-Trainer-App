@@ -9,6 +9,7 @@ class SPHelper {
 
   List<int> _schedule = DEFAULT_SCHEDULE;
   bool _resetAfterMiss = true;
+  bool _caseSensitiveGrading = false;
   bool _useDarkTheme = true;
   String _defaultTermLanguage = "English";
   String _defaultDefinitionLanguage = "English";
@@ -29,6 +30,7 @@ class SPHelper {
       _schedule = DEFAULT_SCHEDULE;
 
     _resetAfterMiss = _prefs!.getBool("resetAfterMiss") ?? true;
+    _caseSensitiveGrading = _prefs!.getBool("caseSensitiveGrading") ?? false;
     _useDarkTheme = _prefs!.getBool("useDarkTheme") ?? true;
     _defaultTermLanguage =
         _prefs!.getString("defaultTermLanguage") ?? "English";
@@ -59,6 +61,17 @@ class SPHelper {
   Future<bool> updateResetAfterMiss(bool newVal) async {
     bool success = await _prefs!.setBool("resetAfterMiss", newVal);
     if (success) _resetAfterMiss = newVal;
+
+    return success;
+  }
+
+  bool get caseSensitiveGrading {
+    return _caseSensitiveGrading;
+  }
+
+  Future<bool> updateCaseSensitiveGrading(bool newVal) async {
+    bool success = await _prefs!.setBool("caseSensitiveGrading", newVal);
+    if (success) _caseSensitiveGrading = newVal;
 
     return success;
   }
