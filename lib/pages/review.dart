@@ -214,12 +214,12 @@ class _ReviewingState extends State<Review> {
                 builder: (context) {
                   if (_state == ReviewState.READY) {
                     return ReadyCheck(
-                      termsAvailable: _unfinished.length,
-                      onSubmit: (reviewCount) {
-                        _unfinished.shuffle();
-                        while (_unfinished.length > reviewCount) {
-                          _unfinished.removeLast();
-                        }
+                      availableTerms: _unfinished,
+                      onStart: (selectedTerms, direction) {
+                        _direction = direction;
+                        _unfinished
+                          ..clear()
+                          ..addAll(selectedTerms);
                         _totalCount = _unfinished.length;
                         _advanceToNextTerm();
                       },
