@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vocab_trainer_app/misc/colors.dart';
 
 class SearchActionButton extends StatelessWidget {
@@ -20,7 +20,7 @@ class SearchActionButton extends StatelessWidget {
     return TextButton(
       onPressed: disabled ? null : onPress,
       style: TextButton.styleFrom(
-        backgroundColor: disabled ? color.withOpacity(.7) : color,
+        backgroundColor: disabled ? color.withValues(alpha: .7) : color,
         padding: const EdgeInsets.symmetric(vertical: 20),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),

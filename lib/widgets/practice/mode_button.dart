@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vocab_trainer_app/misc/colors.dart';
 
 class ModeButton extends StatelessWidget {
@@ -28,7 +28,7 @@ class ModeButton extends StatelessWidget {
           BoxShadow(
               blurRadius: 4,
               offset: const Offset(0, 4),
-              color: Colors.black.withOpacity(.2))
+              color: Colors.black.withValues(alpha: .2))
         ],
       ),
       clipBehavior: Clip.hardEdge,

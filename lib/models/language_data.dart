@@ -6,7 +6,7 @@ const allLanguages = [
   "French",
   "German",
   "Hebrew",
-  "Hindu",
+  "Hindi",
   "Italian",
   "Japanese",
   "Korean",

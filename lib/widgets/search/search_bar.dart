@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vocab_trainer_app/misc/colors.dart';
 import 'package:vocab_trainer_app/models/term.dart';
 
@@ -35,7 +35,7 @@ class _SearchBarState extends State<TermSearchBar> {
   Widget build(BuildContext context) {
     var inputBorder = OutlineInputBorder(
       borderSide: BorderSide(
-        color: ThemeColors.black.withOpacity(.2),
+        color: ThemeColors.black.withValues(alpha: .2),
         width: 0.5,
         strokeAlign: BorderSide.strokeAlignCenter,
       ),
@@ -79,7 +79,7 @@ class _SearchBarState extends State<TermSearchBar> {
                 fillColor: ThemeColors.primary,
                 prefixIcon: Icon(
                   Icons.search_rounded,
-                  color: ThemeColors.black.withOpacity(.4),
+                  color: ThemeColors.black.withValues(alpha: .4),
                 ),
                 suffixIcon: MaterialButton(
                   shape: const CircleBorder(),
@@ -87,7 +87,7 @@ class _SearchBarState extends State<TermSearchBar> {
                   onPressed: () => _controller.clear(),
                   child: Icon(
                     Icons.close_rounded,
-                    color: ThemeColors.black.withOpacity(.4),
+                    color: ThemeColors.black.withValues(alpha: .4),
                     size: 20,
                   ),
                 ),
@@ -95,7 +95,7 @@ class _SearchBarState extends State<TermSearchBar> {
                 hintStyle: TextStyle(
                   fontWeight: FontWeight.w300,
                   fontSize: 18,
-                  color: ThemeColors.black.withOpacity(.4),
+                  color: ThemeColors.black.withValues(alpha: .4),
                 ),
                 enabledBorder: inputBorder,
                 focusedBorder: inputBorder,
@@ -113,7 +113,7 @@ class _SearchBarState extends State<TermSearchBar> {
                   shape: RoundedRectangleBorder(
                     borderRadius: const BorderRadius.all(Radius.circular(10)),
                     side: BorderSide(
-                      color: ThemeColors.black.withOpacity(.4),
+                      color: ThemeColors.black.withValues(alpha: .4),
                       width: 0.5,
                     ),
                   ),

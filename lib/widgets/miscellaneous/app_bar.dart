@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vocab_trainer_app/misc/colors.dart';
 
 class ThemedAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -12,7 +12,7 @@ class ThemedAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     return AppBar(
       shape:
-          Border(bottom: BorderSide(color: ThemeColors.black.withOpacity(.2))),
+          Border(bottom: BorderSide(color: ThemeColors.black.withValues(alpha: .2))),
       elevation: 0,
       leading: ModalRoute.of(context)?.canPop == true
           ? IconButton(

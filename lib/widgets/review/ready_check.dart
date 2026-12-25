@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vocab_trainer_app/misc/colors.dart';
 import 'package:vocab_trainer_app/misc/util.dart';
 
@@ -28,7 +28,7 @@ class _ReadyCheckState extends State<ReadyCheck> {
   Widget build(BuildContext context) {
     var inputBorder = OutlineInputBorder(
       borderSide: BorderSide(
-        color: ThemeColors.secondary.withOpacity(.7),
+        color: ThemeColors.secondary.withValues(alpha: .7),
         width: 0.5,
         strokeAlign: BorderSide.strokeAlignCenter,
       ),
@@ -103,13 +103,13 @@ class _ReadyCheckState extends State<ReadyCheck> {
         ElevatedButton(
           onPressed: () => widget.onSubmit(int.parse(controller.text)),
           style: ButtonStyle(
-            backgroundColor: MaterialStateProperty.all<Color>(ThemeColors.blue),
-            shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+            backgroundColor: WidgetStateProperty.all<Color>(ThemeColors.blue),
+            shape: WidgetStateProperty.all<RoundedRectangleBorder>(
               RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(50),
               ),
             ),
-            padding: MaterialStateProperty.all<EdgeInsetsGeometry>(
+            padding: WidgetStateProperty.all<EdgeInsetsGeometry>(
                 const EdgeInsets.symmetric(
               vertical: 5,
               horizontal: 25,

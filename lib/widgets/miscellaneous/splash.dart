@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vocab_trainer_app/main.dart';
 import 'package:vocab_trainer_app/misc/colors.dart';
 
@@ -11,7 +11,7 @@ class SplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ThemeColors.accent.withOpacity(.8),
+      backgroundColor: ThemeColors.accent.withValues(alpha: .8),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 50),

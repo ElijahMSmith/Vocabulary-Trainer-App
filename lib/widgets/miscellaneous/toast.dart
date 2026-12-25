@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vocab_trainer_app/misc/colors.dart';
 import 'package:vocab_trainer_app/widgets/miscellaneous/custom_icons.dart';
 
@@ -232,7 +232,6 @@ class _CustomToastState extends State<CustomToast>
           ),
         );
         break;
-      default:
     }
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -259,7 +258,7 @@ class _CustomToastState extends State<CustomToast>
               borderRadius: BorderRadius.circular(widget.borderRadius),
               boxShadow: [
                 BoxShadow(
-                  color: ThemeColors.black.withOpacity(0.4),
+                  color: ThemeColors.black.withValues(alpha: 0.4),
                   spreadRadius: 1,
                   blurRadius: 2,
                   offset: const Offset(0, 1), // changes position of shadow

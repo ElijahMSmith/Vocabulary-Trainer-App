@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vocab_trainer_app/misc/colors.dart';
 
 class SettingsButton extends StatefulWidget {
@@ -46,7 +46,7 @@ class _SettingsButtonState extends State<SettingsButton> {
     if (widget.isSwitch) {
       return Switch(
         value: toggle,
-        activeColor: ThemeColors.secondary,
+        activeThumbColor: ThemeColors.secondary,
         onChanged: handleSwitchChange,
       );
     } else if (widget.dangerous) {
@@ -71,7 +71,7 @@ class _SettingsButtonState extends State<SettingsButton> {
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         border: Border.all(
-          color: ThemeColors.black.withOpacity(.2),
+          color: ThemeColors.black.withValues(alpha: .2),
           width: 1,
         ),
         borderRadius: const BorderRadius.all(

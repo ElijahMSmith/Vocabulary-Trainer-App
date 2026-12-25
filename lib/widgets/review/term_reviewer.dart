@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:vocab_trainer_app/misc/colors.dart';
 
@@ -39,7 +39,7 @@ class _TermReviewerState extends State<TermReviewer> {
               ),
               SizedBox(width: screenWidth * .05),
               const Text(
-                "TODO word",
+                "The word", // TODO
                 style: TextStyle(
                   color: ThemeColors.black,
                   fontWeight: FontWeight.w400,
@@ -57,14 +57,16 @@ class _TermReviewerState extends State<TermReviewer> {
                   "assets/icons/play_audio.svg",
                   width: 100,
                   height: 100,
-                  // ignore: deprecated_member_use
-                  color: ThemeColors.accent,
+                  colorFilter: const ColorFilter.mode(
+                    ThemeColors.accent,
+                    BlendMode.srcIn,
+                  ),
                 ),
                 onPressed: null,
               ),
               SizedBox(width: screenWidth * .05),
               const Text(
-                "TODO language1",
+                "The Language", // TODO
                 style: TextStyle(
                   color: ThemeColors.black,
                   fontWeight: FontWeight.w300,
@@ -80,7 +82,7 @@ class _TermReviewerState extends State<TermReviewer> {
               autocorrect: false,
               decoration: InputDecoration(
                 hintStyle: TextStyle(
-                  color: ThemeColors.black.withOpacity(.4),
+                  color: ThemeColors.black.withValues(alpha: .4),
                   fontSize: 18,
                   fontStyle: FontStyle.italic,
                 ),
@@ -90,10 +92,10 @@ class _TermReviewerState extends State<TermReviewer> {
                 suffixIcon: MaterialButton(
                   shape: const CircleBorder(),
                   minWidth: 0,
-                  onPressed: () {/*TODO*/},
+                  onPressed: () {/*TODO - check the answer*/},
                   child: Icon(
                     Icons.arrow_forward_rounded,
-                    color: ThemeColors.black.withOpacity(.6),
+                    color: ThemeColors.black.withValues(alpha: .6),
                     size: 25,
                   ),
                 ),
@@ -110,18 +112,18 @@ class _TermReviewerState extends State<TermReviewer> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const Text(
-                "TODO language2",
+                "The Second Language", // TODO
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w300,
                 ),
               ),
               ElevatedButton(
-                onPressed: () {/*TODO*/},
+                onPressed: () {/*TODO - I was right*/},
                 style: ButtonStyle(
                   backgroundColor:
-                      MaterialStateProperty.all<Color>(ThemeColors.blue),
-                  shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+                      WidgetStateProperty.all<Color>(ThemeColors.blue),
+                  shape: WidgetStateProperty.all<RoundedRectangleBorder>(
                     RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(50),
                     ),
@@ -136,7 +138,7 @@ class _TermReviewerState extends State<TermReviewer> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                "You Typed: TODO",
+                "You Typed: Something", // TODO
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w500,
@@ -144,7 +146,7 @@ class _TermReviewerState extends State<TermReviewer> {
                 ),
               ),
               Text(
-                "Correct Answer: TODO",
+                "Correct Answer: Something Else", // TODO
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w500,

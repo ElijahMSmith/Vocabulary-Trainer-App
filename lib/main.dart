@@ -1,11 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:vocab_trainer_app/misc/colors.dart';
 import 'package:vocab_trainer_app/misc/db_helper.dart';
 import 'package:vocab_trainer_app/misc/shared_preferences_helper.dart';
+import 'package:vocab_trainer_app/models/term.dart';
 import 'package:vocab_trainer_app/models/term_list.dart';
 import 'package:vocab_trainer_app/pages/enter.dart';
 import 'package:vocab_trainer_app/pages/practice.dart';
@@ -87,6 +88,10 @@ class _FrameworkState extends State<Framework> {
     await db.initialize();
     debugPrint("Loaded DB");
 
+    Term.nextId = await db.getNextId();
+    if (!mounted) return;
+    await Provider.of<TermListModel>(context, listen: false).loadTerms();
+
     timerOuter.cancel();
 
     setState(() {
@@ -146,7 +151,7 @@ class _FrameworkState extends State<Framework> {
             topLeft: Radius.circular(20),
           ),
           boxShadow: [
-            BoxShadow(blurRadius: 5, color: Colors.black.withOpacity(.25))
+            BoxShadow(blurRadius: 5, color: Colors.black.withValues(alpha: .25))
           ],
         ),
         child: ClipRRect(
@@ -168,7 +173,7 @@ class _FrameworkState extends State<Framework> {
             showSelectedLabels: false,
             showUnselectedLabels: false,
             selectedItemColor: ThemeColors.secondary,
-            unselectedItemColor: ThemeColors.black.withOpacity(.2),
+            unselectedItemColor: ThemeColors.black.withValues(alpha: .2),
           ),
         ),
       ),

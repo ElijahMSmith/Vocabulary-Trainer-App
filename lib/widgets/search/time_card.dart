@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vocab_trainer_app/misc/colors.dart';
 
 class TimeCard extends StatelessWidget {
@@ -34,7 +34,7 @@ class TimeCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: ThemeColors.black.withOpacity(.2),
+                    color: ThemeColors.black.withValues(alpha: .2),
                     width: .5,
                     strokeAlign: BorderSide.strokeAlignCenter,
                   ),

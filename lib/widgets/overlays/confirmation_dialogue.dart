@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vocab_trainer_app/misc/colors.dart';
 
 // ignore: must_be_immutable
@@ -75,8 +75,8 @@ class _ConfirmationDialogueState extends State<ConfirmationDialogue>
       );
 
       _confirmAnimation = ColorTween(
-              begin: buttonColor.withOpacity(.6),
-              end: buttonColor.withOpacity(1))
+              begin: buttonColor.withValues(alpha: .6),
+              end: buttonColor.withValues(alpha: 1))
           .animate(_confirmAnimationController);
 
       _confirmController.addListener(() {
@@ -123,10 +123,10 @@ class _ConfirmationDialogueState extends State<ConfirmationDialogue>
             }
           : null,
       style: ButtonStyle(
-        padding: MaterialStateProperty.all(const EdgeInsets.all(12)),
+        padding: WidgetStateProperty.all(const EdgeInsets.all(12)),
         backgroundColor:
-            MaterialStateProperty.all(backgroundColor ?? ThemeColors.blue),
-        shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+            WidgetStateProperty.all(backgroundColor ?? ThemeColors.blue),
+        shape: WidgetStateProperty.all<RoundedRectangleBorder>(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
           ),
@@ -152,7 +152,7 @@ class _ConfirmationDialogueState extends State<ConfirmationDialogue>
         child: Stack(
           children: [
             ModalBarrier(
-              color: ThemeColors.black.withOpacity(.6),
+              color: ThemeColors.black.withValues(alpha: .6),
               dismissible: true,
               onDismiss: () {
                 _opacityAnimationController
@@ -202,7 +202,7 @@ class _ConfirmationDialogueState extends State<ConfirmationDialogue>
                         decoration: InputDecoration(
                           hintText: "CONFIRM",
                           hintStyle: TextStyle(
-                            color: ThemeColors.black.withOpacity(.4),
+                            color: ThemeColors.black.withValues(alpha: .4),
                             fontWeight: FontWeight.w500,
                             fontSize: 20,
                           ),

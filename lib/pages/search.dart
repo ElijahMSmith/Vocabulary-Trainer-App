@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:vocab_trainer_app/misc/colors.dart';
 import 'package:vocab_trainer_app/misc/db_helper.dart';
@@ -27,6 +27,7 @@ class _SearchState extends State<Search> {
   final DBHelper _db = DBHelper();
 
   Term? _currentTerm;
+  int? _selectedSetId;
   UniqueKey _searchKey = UniqueKey();
   Timer? _updateTimer;
 
@@ -68,8 +69,92 @@ class _SearchState extends State<Search> {
   void updateTermInDB() async {
     _updateTimer?.cancel();
     _updateTimer = Timer(const Duration(milliseconds: DB_UPDATE_DELAY_MS), () {
-      if (_currentTerm != null) _db.updateTerm(_currentTerm!);
+      if (_currentTerm != null) {
+        _db.updateTerm(_currentTerm!);
+        if (mounted) {
+          Provider.of<TermListModel>(context, listen: false)
+              .rebuildLanguageTracker();
+        }
+      }
     });
+  }
+
+  Widget _buildSetFilterRow(TermListModel model) {
+    if (model.sets.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: ChoiceChip(
+                label: Text(
+                  'All (${model.terms.length})',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: _selectedSetId == null
+                        ? Colors.white
+                        : ThemeColors.black,
+                  ),
+                ),
+                selected: _selectedSetId == null,
+                showCheckmark: false,
+                selectedColor: ThemeColors.secondary,
+                backgroundColor: ThemeColors.primary,
+                side: BorderSide(
+                  color: _selectedSetId == null
+                      ? ThemeColors.secondary
+                      : ThemeColors.black.withValues(alpha: 0.2),
+                ),
+                visualDensity: VisualDensity.compact,
+                onSelected: (_) {
+                  setState(() {
+                    _selectedSetId = null;
+                    _searchKey = UniqueKey();
+                  });
+                },
+              ),
+            ),
+            for (final setItem in model.sets)
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: ChoiceChip(
+                  label: Text(
+                    '${setItem.name} (${model.getTermCountForSet(setItem.id)})',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: _selectedSetId == setItem.id
+                          ? Colors.white
+                          : ThemeColors.black,
+                    ),
+                  ),
+                  selected: _selectedSetId == setItem.id,
+                  showCheckmark: false,
+                  selectedColor: ThemeColors.secondary,
+                  backgroundColor: ThemeColors.primary,
+                  side: BorderSide(
+                    color: _selectedSetId == setItem.id
+                        ? ThemeColors.secondary
+                        : ThemeColors.black.withValues(alpha: 0.2),
+                  ),
+                  visualDensity: VisualDensity.compact,
+                  onSelected: (_) {
+                    setState(() {
+                      _selectedSetId = setItem.id;
+                      _searchKey = UniqueKey();
+                    });
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -84,6 +169,16 @@ class _SearchState extends State<Search> {
 
     return Consumer<TermListModel>(
       builder: (context, termModel, child) {
+        if (_selectedSetId != null &&
+            !termModel.sets.any((s) => s.id == _selectedSetId)) {
+          _selectedSetId = null;
+        }
+        final filteredTerms = _selectedSetId == null
+            ? termModel.terms
+            : termModel.terms
+                .where((t) => t.setIds.contains(_selectedSetId))
+                .toList();
+
         return Scaffold(
           appBar: ThemedAppBar("Edit Terms"),
           body: SingleChildScrollView(
@@ -95,11 +190,12 @@ class _SearchState extends State<Search> {
                   children: [
                     const SizedBox(height: 25),
                     TermSearchBar(
-                      termModel.terms,
+                      filteredTerms,
                       onSubmit: setTerm,
                       key: _searchKey,
                     ),
-                    const SizedBox(height: 25),
+                    _buildSetFilterRow(termModel),
+                    const SizedBox(height: 20),
                     DisplayCard(
                       _currentTerm,
                       key: ObjectKey(_currentTerm),

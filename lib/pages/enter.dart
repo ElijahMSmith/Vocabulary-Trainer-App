@@ -1,17 +1,19 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:vocab_trainer_app/misc/colors.dart';
 import 'package:vocab_trainer_app/misc/db_helper.dart';
 import 'package:vocab_trainer_app/misc/shared_preferences_helper.dart';
 import 'package:vocab_trainer_app/models/term_list.dart';
 import 'package:vocab_trainer_app/models/term.dart';
+import 'package:vocab_trainer_app/models/term_set.dart';
 import 'package:vocab_trainer_app/widgets/miscellaneous/app_bar.dart';
 import 'package:vocab_trainer_app/widgets/enter/add_button.dart';
 import 'package:vocab_trainer_app/widgets/enter/term_input_card.dart';
 import 'package:vocab_trainer_app/widgets/miscellaneous/toast.dart';
+import 'package:vocab_trainer_app/widgets/overlays/create_set_dialog.dart';
 
 class Enter extends StatefulWidget {
   const Enter({super.key});
@@ -28,6 +30,7 @@ class _EnterState extends State<Enter> {
   final SPHelper sp = SPHelper();
   final int ANIM_DURATION = 350;
   final List<TermWithHint> _allTerms = [];
+  final Set<int> _defaultSetIds = {};
 
   @override
   void initState() {
@@ -35,11 +38,17 @@ class _EnterState extends State<Enter> {
     _createTerm();
   }
 
-  void _handleSubmit() {
+  @override
+  void dispose() {
+    _listScrollController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleSubmit() async {
     List<Term> nonEmptyTerms = _allTerms
         .where((termWithHint) =>
-            termWithHint.term.term.item != "" &&
-            termWithHint.term.definition.item != "")
+            termWithHint.term.term.item.trim().isNotEmpty &&
+            termWithHint.term.definition.item.trim().isNotEmpty)
         .map((termWithHint) => termWithHint.term)
         .toList();
 
@@ -48,7 +57,8 @@ class _EnterState extends State<Enter> {
       return;
     }
 
-    db.insertNewTerms(nonEmptyTerms);
+    await db.insertNewTerms(nonEmptyTerms);
+    if (!mounted) return;
     Provider.of<TermListModel>(context, listen: false).addAll(nonEmptyTerms);
     Toast.success("Created Terms!", context);
 
@@ -57,18 +67,22 @@ class _EnterState extends State<Enter> {
         TermWithHint removed = _allTerms.removeAt(i);
         listKey.currentState?.removeItem(
           i,
-          (context, animation) => slidingItem(context, removed, animation, i),
+          (context, animation) =>
+              slidingItem(context, removed, animation, const []),
           duration: Duration(milliseconds: (ANIM_DURATION / 2).floor()),
         );
       }
     });
   }
 
-  void _deleteTerm(int index) {
-    TermWithHint removed = _allTerms.removeAt(index);
+  void _deleteTerm(TermWithHint data) {
+    final index = _allTerms.indexOf(data);
+    if (index == -1) return;
+    final removed = _allTerms.removeAt(index);
+    final sets = Provider.of<TermListModel>(context, listen: false).sets;
     listKey.currentState?.removeItem(
       index,
-      (context, animation) => slidingItem(context, removed, animation, index),
+      (context, animation) => slidingItem(context, removed, animation, sets),
       duration: Duration(milliseconds: (ANIM_DURATION / 2).floor()),
     );
   }
@@ -83,6 +97,7 @@ class _EnterState extends State<Enter> {
       newTerm.term.language = sp.defaultTermLanguage;
       newTerm.definition.language = sp.defaultDefinitionLanguage;
     }
+    newTerm.setIds = Set<int>.from(_defaultSetIds);
 
     HintOption hint = allHints.elementAt(Random().nextInt(allHints.length));
     _allTerms.add(TermWithHint(newTerm, hint));
@@ -94,22 +109,130 @@ class _EnterState extends State<Enter> {
     Timer(
       Duration(milliseconds: ANIM_DURATION + 100),
       () {
-        _listScrollController.animateTo(
-          _listScrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.ease,
-        );
+        if (_listScrollController.hasClients) {
+          _listScrollController.animateTo(
+            _listScrollController.position.maxScrollExtent,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.ease,
+          );
+        }
       },
     );
   }
 
-  void _notifyStateUpdate() {
-    // TODO: This feels gross and shouldn't be necessary
-    setState(() {});
+  Future<void> _createAndSelectSet(TermListModel model) async {
+    final name = await showSetNameDialog(context);
+    if (name == null || !mounted) return;
+    final created = await model.createSet(name);
+    if (!mounted) return;
+    setState(() {
+      _defaultSetIds.add(created.id);
+      for (final item in _allTerms) {
+        item.term.setIds.add(created.id);
+      }
+    });
   }
 
-  Widget slidingItem(BuildContext context, TermWithHint data,
-      Animation<double> animation, int listIndex) {
+  Widget _buildBatchSetBar(TermListModel model) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: ThemeColors.primary,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: ThemeColors.black.withValues(alpha: 0.2),
+          width: 0.5,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'ASSIGN NEW TERMS TO SET(S)',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.6,
+              color: ThemeColors.black.withValues(alpha: 0.6),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final setItem in model.sets)
+                FilterChip(
+                  label: Text(
+                    setItem.name,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: _defaultSetIds.contains(setItem.id)
+                          ? Colors.white
+                          : ThemeColors.black,
+                    ),
+                  ),
+                  selected: _defaultSetIds.contains(setItem.id),
+                  showCheckmark: false,
+                  selectedColor: ThemeColors.secondary,
+                  backgroundColor: ThemeColors.primary,
+                  side: BorderSide(
+                    color: _defaultSetIds.contains(setItem.id)
+                        ? ThemeColors.secondary
+                        : ThemeColors.black.withValues(alpha: 0.2),
+                  ),
+                  visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  onSelected: (selected) {
+                    setState(() {
+                      if (selected) {
+                        _defaultSetIds.add(setItem.id);
+                        for (final item in _allTerms) {
+                          item.term.setIds.add(setItem.id);
+                        }
+                      } else {
+                        _defaultSetIds.remove(setItem.id);
+                        for (final item in _allTerms) {
+                          item.term.setIds.remove(setItem.id);
+                        }
+                      }
+                    });
+                  },
+                ),
+              ActionChip(
+                label: const Text(
+                  '+ New Set',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: ThemeColors.secondary,
+                  ),
+                ),
+                backgroundColor: ThemeColors.secondary.withValues(alpha: 0.06),
+                side: BorderSide(
+                  color: ThemeColors.secondary.withValues(alpha: 0.45),
+                ),
+                visualDensity: VisualDensity.compact,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                onPressed: () => _createAndSelectSet(model),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget slidingItem(
+    BuildContext context,
+    TermWithHint data,
+    Animation<double> animation,
+    List<TermSet> sets,
+  ) {
+    final model = Provider.of<TermListModel>(context, listen: false);
     return SlideTransition(
       position: animation.drive(
         Tween<Offset>(
@@ -122,8 +245,8 @@ class _EnterState extends State<Enter> {
       child: TermInputCard(
         data,
         onDelete: _deleteTerm,
-        afterUpdate: _notifyStateUpdate,
-        listIndex: listIndex,
+        availableSets: sets,
+        onCreateSet: () => _createAndSelectSet(model),
         key: ObjectKey(data),
       ),
     );
@@ -131,41 +254,54 @@ class _EnterState extends State<Enter> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: ThemedAppBar(
-        "Add New Vocabulary",
-        actionButton: IconButton(
-          icon: const Icon(
-            Icons.check_rounded,
-            color: ThemeColors.black,
-            size: 30,
-          ),
-          onPressed: _handleSubmit,
-        ),
-      ),
-      body: SingleChildScrollView(
-        controller: _listScrollController,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            AnimatedList(
-              physics: const NeverScrollableScrollPhysics(),
-              key: listKey,
-              initialItemCount: _allTerms.length,
-              itemBuilder: (context, index, animation) {
-                return slidingItem(context, _allTerms[index], animation, index);
-              },
-              scrollDirection: Axis.vertical,
-              shrinkWrap: true,
+    return Consumer<TermListModel>(
+      builder: (context, model, child) {
+        _defaultSetIds.removeWhere(
+          (id) => !model.sets.any((s) => s.id == id),
+        );
+        return Scaffold(
+          appBar: ThemedAppBar(
+            "Add New Vocabulary",
+            actionButton: IconButton(
+              icon: const Icon(
+                Icons.check_rounded,
+                color: ThemeColors.black,
+                size: 30,
+              ),
+              onPressed: _handleSubmit,
             ),
-            const SizedBox(height: 20),
-            AddButton(onPressed: _createTerm, text: "New Term"),
-            const SizedBox(height: 20),
-          ],
-        ),
-      ),
-      backgroundColor: ThemeColors.accent,
+          ),
+          body: SingleChildScrollView(
+            controller: _listScrollController,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                _buildBatchSetBar(model),
+                AnimatedList(
+                  physics: const NeverScrollableScrollPhysics(),
+                  key: listKey,
+                  initialItemCount: _allTerms.length,
+                  itemBuilder: (context, index, animation) {
+                    return slidingItem(
+                      context,
+                      _allTerms[index],
+                      animation,
+                      model.sets,
+                    );
+                  },
+                  scrollDirection: Axis.vertical,
+                  shrinkWrap: true,
+                ),
+                const SizedBox(height: 20),
+                AddButton(onPressed: _createTerm, text: "New Term"),
+                const SizedBox(height: 20),
+              ],
+            ),
+          ),
+          backgroundColor: ThemeColors.accent,
+        );
+      },
     );
   }
 }

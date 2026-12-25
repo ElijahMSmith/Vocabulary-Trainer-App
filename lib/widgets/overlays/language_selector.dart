@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:vocab_trainer_app/misc/colors.dart';
 import 'package:vocab_trainer_app/models/language_data.dart';
@@ -113,12 +113,13 @@ class _LanguageSelectorState extends State<LanguageSelector>
 
       return Scaffold(
         backgroundColor: Colors.transparent,
+        resizeToAvoidBottomInset: true,
         body: FadeTransition(
           opacity: _opacityAnimation,
           child: Stack(
             children: [
               ModalBarrier(
-                color: ThemeColors.black.withOpacity(.6),
+                color: ThemeColors.black.withValues(alpha: .6),
                 dismissible: true,
                 onDismiss: () {
                   _opacityAnimationController
@@ -127,22 +128,21 @@ class _LanguageSelectorState extends State<LanguageSelector>
                 },
               ),
               Center(
-                child: Container(
-                  width: MediaQuery.of(context).size.width * .85,
-                  decoration: const BoxDecoration(
-                    borderRadius: BorderRadius.all(
-                      Radius.circular(30),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Container(
+                    width: MediaQuery.of(context).size.width * .85,
+                    decoration: const BoxDecoration(
+                      borderRadius: BorderRadius.all(
+                        Radius.circular(30),
+                      ),
+                      color: ThemeColors.accent,
                     ),
-                    color: ThemeColors.accent,
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 30,
-                    horizontal: 30,
-                  ),
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.vertical,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 30,
+                      horizontal: 30,
+                    ),
                     child: Column(
-                      // TODO: Render overflow when entering the search box
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       mainAxisSize: MainAxisSize.min,
@@ -169,7 +169,7 @@ class _LanguageSelectorState extends State<LanguageSelector>
                               decoration: BoxDecoration(
                                 color: ThemeColors.primary,
                                 border: Border.all(
-                                  color: ThemeColors.secondary.withOpacity(.4),
+                                  color: ThemeColors.secondary.withValues(alpha: .4),
                                   width: 1,
                                   strokeAlign: BorderSide.strokeAlignCenter,
                                 ),
@@ -208,7 +208,7 @@ class _LanguageSelectorState extends State<LanguageSelector>
                                           "Most Recently Used:",
                                           style: TextStyle(
                                             color: ThemeColors.black
-                                                .withOpacity(.7),
+                                                .withValues(alpha: .7),
                                             height: 2,
                                           ),
                                         ),
@@ -232,7 +232,7 @@ class _LanguageSelectorState extends State<LanguageSelector>
                                         "All Languages:",
                                         style: TextStyle(
                                           color:
-                                              ThemeColors.black.withOpacity(.7),
+                                              ThemeColors.black.withValues(alpha: .7),
                                           height: 2,
                                         ),
                                       ),
@@ -255,17 +255,17 @@ class _LanguageSelectorState extends State<LanguageSelector>
                         SearchBar(
                           hintText: "Or Search Directly",
                           controller: _controller,
-                          textStyle: const MaterialStatePropertyAll(
+                          textStyle: const WidgetStatePropertyAll(
                             TextStyle(
                               fontSize: 18,
                             ),
                           ),
-                          elevation: const MaterialStatePropertyAll(0),
-                          shape: MaterialStatePropertyAll(
+                          elevation: const WidgetStatePropertyAll(0),
+                          shape: WidgetStatePropertyAll(
                             RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
                               side: BorderSide(
-                                color: ThemeColors.secondary.withOpacity(.4),
+                                color: ThemeColors.secondary.withValues(alpha: .4),
                                 width: 1,
                                 style: BorderStyle.solid,
                               ),

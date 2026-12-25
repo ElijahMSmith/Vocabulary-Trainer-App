@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:vocab_trainer_app/misc/colors.dart';
 import 'package:vocab_trainer_app/misc/db_helper.dart';
 import 'package:vocab_trainer_app/misc/shared_preferences_helper.dart';
 import 'package:vocab_trainer_app/models/term_list.dart';
+import 'package:vocab_trainer_app/pages/manage_sets.dart';
 import 'package:vocab_trainer_app/widgets/miscellaneous/app_bar.dart';
 import 'package:vocab_trainer_app/widgets/miscellaneous/toast.dart';
 import 'package:vocab_trainer_app/widgets/overlays/confirmation_dialogue.dart';
@@ -42,6 +43,17 @@ class _SettingsState extends State<Settings> {
                     onPress: () {}, // TODO
                   ),
                   SettingsButton(
+                    text: "Manage Sets / Tags",
+                    onPress: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (context) => const ManageSetsPage(),
+                        ),
+                      );
+                    },
+                  ),
+                  SettingsButton(
                     text: "Manage Notifications",
                     onPress: () {}, // TODO
                   ),
@@ -78,10 +90,11 @@ class _SettingsState extends State<Settings> {
                         hasWrittenConfirmation: true,
                         onConfirm: () async {
                           bool success = await db.resetAllWaits();
-                          if (mounted && success) {
+                          if (!context.mounted) return;
+                          if (success) {
                             Toast.success("Successfully Reset", context);
                             termModel.resetTermWaits();
-                          } else if (mounted) {
+                          } else {
                             Toast.error("Reset Failed", context);
                           }
                         },
@@ -99,10 +112,11 @@ class _SettingsState extends State<Settings> {
                         hasWrittenConfirmation: true,
                         onConfirm: () async {
                           bool success = await db.deleteAllTerms();
-                          if (mounted && success) {
+                          if (!context.mounted) return;
+                          if (success) {
                             Toast.success("Successfully Deleted", context);
                             termModel.clear();
-                          } else if (mounted) {
+                          } else {
                             Toast.error("Deletion Failed", context);
                           }
                         },

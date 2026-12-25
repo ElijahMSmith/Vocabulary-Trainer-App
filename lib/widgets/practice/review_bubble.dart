@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:vocab_trainer_app/misc/colors.dart';
 import 'package:vocab_trainer_app/misc/util.dart';
@@ -13,9 +13,9 @@ class ReviewBubble extends StatelessWidget {
   Widget buildReviewButton() {
     return TextButton.icon(
       style: ButtonStyle(
-        padding: MaterialStateProperty.all(const EdgeInsets.all(12)),
-        backgroundColor: MaterialStateProperty.all(ThemeColors.primary),
-        shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+        padding: WidgetStateProperty.all(const EdgeInsets.all(12)),
+        backgroundColor: WidgetStateProperty.all(ThemeColors.primary),
+        shape: WidgetStateProperty.all<RoundedRectangleBorder>(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(30),
           ),
@@ -44,7 +44,7 @@ class ReviewBubble extends StatelessWidget {
           BoxShadow(
             blurRadius: 4,
             offset: const Offset(0, 4),
-            color: Colors.black.withOpacity(.2),
+            color: Colors.black.withValues(alpha: .2),
           ),
         ],
       ),

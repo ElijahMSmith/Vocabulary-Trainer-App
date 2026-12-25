@@ -17,11 +17,12 @@ class Term {
   late final TermItem definition;
 
   late final DateTime created;
-  late final DateTime lastChecked;
+  late DateTime lastChecked;
 
   int scheduleIndex = 0;
   int failedAttempts = 0;
   int successfulAttempts = 0;
+  Set<int> setIds = {};
 
   Term.blank() {
     id = nextId++;
@@ -47,6 +48,9 @@ class Term {
     lastChecked =
         DateTime.fromMillisecondsSinceEpoch(item["lastChecked"] as int);
     id = item["id"] as int;
+    scheduleIndex = (item["scheduleIndex"] as int?) ?? 0;
+    successfulAttempts = (item["successfulAttempts"] as int?) ?? 0;
+    failedAttempts = (item["failedAttempts"] as int?) ?? 0;
   }
 
   Term.fromTermItems(this.term, this.definition);
