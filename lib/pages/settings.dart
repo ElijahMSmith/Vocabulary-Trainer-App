@@ -8,6 +8,7 @@ import 'package:vocab_trainer_app/pages/manage_sets.dart';
 import 'package:vocab_trainer_app/widgets/miscellaneous/app_bar.dart';
 import 'package:vocab_trainer_app/widgets/miscellaneous/toast.dart';
 import 'package:vocab_trainer_app/widgets/overlays/confirmation_dialogue.dart';
+import 'package:vocab_trainer_app/widgets/overlays/schedule_editor_dialog.dart';
 import 'package:vocab_trainer_app/widgets/settings/settings_button.dart';
 
 class Settings extends StatefulWidget {
@@ -21,9 +22,20 @@ class _SettingsState extends State<Settings> {
   SPHelper sp = SPHelper();
   DBHelper db = DBHelper();
 
-  @override
-  void initState() {
-    super.initState();
+  Future<void> _editSchedule() async {
+    final updated = await showScheduleEditorDialog(
+      context,
+      initialSchedule: sp.schedule,
+    );
+    if (updated == null || !mounted) return;
+    final success = await sp.updateSchedule(updated);
+    if (!mounted) return;
+    if (success) {
+      Toast.success('Updated Practice Schedule', context);
+      setState(() {});
+    } else {
+      Toast.error('Failed to Save Schedule', context);
+    }
   }
 
   @override
@@ -40,12 +52,12 @@ class _SettingsState extends State<Settings> {
                 children: [
                   SettingsButton(
                     text: "Modify Practice Schedule",
-                    onPress: () {}, // TODO
+                    onPress: _editSchedule,
                   ),
                   SettingsButton(
                     text: "Manage Sets / Tags",
                     onPress: () {
-                      Navigator.push(
+                      Navigator.push<void>(
                         context,
                         MaterialPageRoute<void>(
                           builder: (context) => const ManageSetsPage(),
@@ -55,13 +67,22 @@ class _SettingsState extends State<Settings> {
                   ),
                   SettingsButton(
                     text: "Manage Notifications",
-                    onPress: () {}, // TODO
+                    onPress: () {
+                      Toast.info('Notifications coming soon', context);
+                    },
                   ),
                   SettingsButton(
                     text: "Reset Schedule After Miss",
                     isSwitch: true,
                     initialSwitchToggleState: sp.resetAfterMiss,
                     onSwitchChange: (newVal) => sp.updateResetAfterMiss(newVal),
+                  ),
+                  SettingsButton(
+                    text: "Case-Sensitive Grading",
+                    isSwitch: true,
+                    initialSwitchToggleState: sp.caseSensitiveGrading,
+                    onSwitchChange: (newVal) =>
+                        sp.updateCaseSensitiveGrading(newVal),
                   ),
                   SettingsButton(
                     text: "Dark Theme (Coming Soon!)",
