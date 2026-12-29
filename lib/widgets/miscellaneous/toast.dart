@@ -1,331 +1,248 @@
 import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:vocab_trainer_app/misc/colors.dart';
-import 'package:vocab_trainer_app/widgets/miscellaneous/custom_icons.dart';
 
 class Toast {
+  static OverlayEntry? _activeEntry;
+
   static void success(String content, BuildContext context) {
-    _customToast(content, context, Icons.check_rounded, ThemeColors.green);
+    _show(
+      content: content,
+      context: context,
+      icon: Icons.check_rounded,
+      accentColor: ThemeColors.accentGreen(context),
+    );
   }
 
   static void error(String content, BuildContext context) {
-    _customToast(content, context, Icons.close_rounded, ThemeColors.red);
+    _show(
+      content: content,
+      context: context,
+      icon: Icons.close_rounded,
+      accentColor: ThemeColors.accentRed(context),
+    );
   }
 
   static void info(String content, BuildContext context) {
-    _customToast(
-        content, context, CustomIcons.info_no_outline, ThemeColors.blue,
-        iconSize: 14, iconPadding: 8);
+    _show(
+      content: content,
+      context: context,
+      icon: Icons.info_outline_rounded,
+      accentColor: ThemeColors.accentBlue(context),
+    );
   }
 
-  static void _customToast(String content, BuildContext context,
-      IconData? iconType, Color backgroundColor,
-      {double iconSize = 32, double iconPadding = 0}) {
-    CustomToast(
-      icon: iconType,
-      iconSize: iconSize,
-      iconPadding: iconPadding,
-      backgroundColor: backgroundColor,
-      title: Text(
-        content,
-        style: const TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w500,
-          color: ThemeColors.primary,
-        ),
+  static void _show({
+    required String content,
+    required BuildContext context,
+    required IconData icon,
+    required Color accentColor,
+  }) {
+    _dismissActive();
+
+    final overlayState = Overlay.maybeOf(context, rootOverlay: true);
+    if (overlayState == null) return;
+
+    final mediaQuery = MediaQuery.of(context);
+    final bottomOffset = mediaQuery.viewInsets.bottom > 0
+        ? mediaQuery.viewInsets.bottom + 14
+        : mediaQuery.padding.bottom + 68;
+
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (overlayContext) => _FloatingToast(
+        message: content,
+        icon: icon,
+        accentColor: accentColor,
+        bottomOffset: bottomOffset,
+        onDismissed: () {
+          if (_activeEntry == entry) {
+            _activeEntry = null;
+          }
+          entry.remove();
+        },
       ),
-      toastPosition: Position.Bottom,
-      animationType: AnimationType.FromLeft,
-      animationDuration: const Duration(milliseconds: 300),
-      toastDuration: const Duration(milliseconds: 2000),
-      autoDismiss: true,
-      enableIconAnimation: false,
-    ).show(context);
-  }
-}
-
-// ignore: must_be_immutable
-class CustomToast extends StatefulWidget {
-  CustomToast({
-    Key? key,
-    required this.title,
-    required this.icon,
-    required this.backgroundColor,
-    this.toastPosition = Position.Top,
-    this.animationDuration = const Duration(
-      milliseconds: 1500,
-    ),
-    this.animationCurve = Curves.ease,
-    this.animationType = AnimationType.FromLeft,
-    this.autoDismiss = true,
-    this.toastDuration = const Duration(
-      milliseconds: 3000,
-    ),
-    this.displayCloseButton = true,
-    this.borderRadius = 10,
-    this.enableIconAnimation = true,
-    this.iconSize = 32,
-    this.iconPadding = 0,
-  }) : super(key: key);
-
-  // Text content in Toast
-  final Text title;
-
-  // Leading icon
-  final IconData? icon;
-
-  // Container background color
-  final Color backgroundColor;
-
-  // Size of leading icon
-  final double iconSize;
-
-  // Padding for leading icon
-  final double iconPadding;
-
-  // Position displayed in screen, one of:
-  // Position.Top, Position.Bottom
-  final Position toastPosition;
-
-  // Duration of toast enter/leave animation
-  final Duration animationDuration;
-
-  // Animation curve of the enter/leave animation
-  final Cubic animationCurve;
-
-  // The animation type applied on the toast, on of:
-  // AnimationType.FromTop, AnimationType.FromLeft, AnimationType.FromRight, AnimationType.FromBottom
-  final AnimationType animationType;
-
-  // Whether toast will automatically dismiss itself
-  final bool autoDismiss;
-
-  // Duration before toast dismisses
-  final Duration toastDuration;
-
-  // Show the close button or not (false default)
-  final bool displayCloseButton;
-
-  // Default border radius of toast container (10 default)
-  final double borderRadius;
-
-  // Define wether the animation on the icon will be rendered or not
-  final bool enableIconAnimation;
-
-  OverlayEntry? ref;
-
-  // Display the created toast using the current BuildContext
-  void show(BuildContext context) {
-    OverlayState overlayState = Overlay.of(context);
-
-    ref = OverlayEntry(
-      builder: (context) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 50),
-            child: Column(
-              mainAxisAlignment: toastPosition == Position.Bottom
-                  ? MainAxisAlignment.end
-                  : MainAxisAlignment.start,
-              children: [
-                AlertDialog(
-                  backgroundColor: Colors.transparent,
-                  elevation: 0,
-                  content: SizedBox(
-                    child: this,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
     );
 
-    overlayState.insert(ref!);
+    _activeEntry = entry;
+    overlayState.insert(entry);
   }
 
-  void dismissOverlay() {
-    if (ref != null) {
-      ref!.remove();
-      ref = null;
+  static void _dismissActive() {
+    final existing = _activeEntry;
+    if (existing != null) {
+      _activeEntry = null;
+      existing.remove();
     }
   }
-
-  @override
-  State<CustomToast> createState() => _CustomToastState();
 }
 
-class _CustomToastState extends State<CustomToast>
-    with TickerProviderStateMixin {
-  late Animation<Offset> offsetAnimation;
-  late AnimationController slideController;
-  Timer? autoDismissTimer;
+class _FloatingToast extends StatefulWidget {
+  final String message;
+  final IconData icon;
+  final Color accentColor;
+  final double bottomOffset;
+  final VoidCallback onDismissed;
+
+  const _FloatingToast({
+    required this.message,
+    required this.icon,
+    required this.accentColor,
+    required this.bottomOffset,
+    required this.onDismissed,
+  });
+
+  @override
+  State<_FloatingToast> createState() => _FloatingToastState();
+}
+
+class _FloatingToastState extends State<_FloatingToast>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<Offset> _slide;
+  late final Animation<double> _fade;
+  Timer? _autoDismissTimer;
+  bool _dismissing = false;
 
   @override
   void initState() {
     super.initState();
-    _initAnimation();
-    if (widget.autoDismiss) {
-      autoDismissTimer = Timer(widget.toastDuration, () {
-        slideController.reverse();
-        Timer(widget.animationDuration, widget.dismissOverlay);
-      });
-    }
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 220),
+      reverseDuration: const Duration(milliseconds: 180),
+      vsync: this,
+    );
+    _slide = Tween<Offset>(
+      begin: const Offset(0, 0.35),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
+    );
+    _fade = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
+
+    _controller.forward();
+    _autoDismissTimer = Timer(const Duration(milliseconds: 2600), _dismiss);
+  }
+
+  void _dismiss() {
+    if (_dismissing || !mounted) return;
+    _dismissing = true;
+    _autoDismissTimer?.cancel();
+    _controller.reverse().whenComplete(() {
+      if (mounted) widget.onDismissed();
+    });
   }
 
   @override
   void dispose() {
-    autoDismissTimer?.cancel();
-    slideController.dispose();
+    _autoDismissTimer?.cancel();
+    _controller.dispose();
     super.dispose();
-  }
-
-  // Initialize animation parameters [slideController] and [offsetAnimation]
-  void _initAnimation() {
-    slideController = AnimationController(
-      duration: widget.animationDuration,
-      vsync: this,
-    );
-    switch (widget.animationType) {
-      case AnimationType.FromLeft:
-        offsetAnimation = Tween<Offset>(
-          begin: const Offset(-2, 0),
-          end: const Offset(0, 0),
-        ).animate(
-          CurvedAnimation(
-            parent: slideController,
-            curve: widget.animationCurve,
-          ),
-        );
-        break;
-      case AnimationType.FromRight:
-        offsetAnimation = Tween<Offset>(
-          begin: const Offset(2, 0),
-          end: const Offset(0, 0),
-        ).animate(
-          CurvedAnimation(
-            parent: slideController,
-            curve: widget.animationCurve,
-          ),
-        );
-        break;
-      case AnimationType.FromTop:
-        offsetAnimation = Tween<Offset>(
-          begin: const Offset(0, -2),
-          end: const Offset(0, 0),
-        ).animate(
-          CurvedAnimation(
-            parent: slideController,
-            curve: widget.animationCurve,
-          ),
-        );
-        break;
-      case AnimationType.FromBottom:
-        offsetAnimation = Tween<Offset>(
-          begin: const Offset(0, 2),
-          end: const Offset(0, 0),
-        ).animate(
-          CurvedAnimation(
-            parent: slideController,
-            curve: widget.animationCurve,
-          ),
-        );
-        break;
-    }
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      slideController.forward();
-    });
-  }
-
-  Widget Spacer() {
-    return const SizedBox(width: 16);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: widget.toastPosition == Position.Top
-          ? MainAxisAlignment.start
-          : MainAxisAlignment.end,
-      children: [
-        SlideTransition(
-          position: offsetAnimation,
-          child: Container(
-            decoration: BoxDecoration(
-              color: widget.backgroundColor,
-              borderRadius: BorderRadius.circular(widget.borderRadius),
-              boxShadow: [
-                BoxShadow(
-                  color: ThemeColors.black.withValues(alpha: 0.4),
-                  spreadRadius: 1,
-                  blurRadius: 2,
-                  offset: const Offset(0, 1), // changes position of shadow
-                ),
-              ],
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(widget.iconPadding),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        width: 3,
-                        color: ThemeColors.primary,
-                      ),
-                    ),
-                    child: Center(
-                      child: Icon(
-                        widget.icon,
-                        size: widget.iconSize,
-                        color: ThemeColors.primary,
-                      ),
-                    ),
+    final isDark = ThemeColors.isDark(context);
+    final surface = ThemeColors.elevated(context);
+    final border = ThemeColors.border(context, 0.14);
+    final fg = ThemeColors.onSurface(context);
+    final muted = ThemeColors.muted(context);
+
+    return Positioned(
+      left: 14,
+      right: 14,
+      bottom: widget.bottomOffset,
+      child: Material(
+        type: MaterialType.transparency,
+        child: FadeTransition(
+          opacity: _fade,
+          child: SlideTransition(
+            position: _slide,
+            child: Container(
+              decoration: BoxDecoration(
+                color: surface,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: border),
+                boxShadow: [
+                  BoxShadow(
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                    color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.14),
                   ),
-                  Spacer(),
-                  widget.title,
-                  Spacer(),
-                  widget.displayCloseButton
-                      ? Padding(
-                          padding: const EdgeInsets.only(),
-                          child: _renderCloseButton(context),
-                        )
-                      : Container(),
                 ],
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Container(
+                      width: 3.5,
+                      color: widget.accentColor,
+                    ),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 11,
+                          vertical: 11,
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Container(
+                              width: 26,
+                              height: 26,
+                              decoration: BoxDecoration(
+                                color: widget.accentColor.withValues(
+                                  alpha: isDark ? 0.18 : 0.12,
+                                ),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              alignment: Alignment.center,
+                              child: Icon(
+                                widget.icon,
+                                size: 15,
+                                color: widget.accentColor,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                widget.message,
+                                softWrap: true,
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w500,
+                                  height: 1.3,
+                                  color: fg,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            InkWell(
+                              borderRadius: BorderRadius.circular(999),
+                              onTap: _dismiss,
+                              child: Padding(
+                                padding: const EdgeInsets.all(4),
+                                child: Icon(
+                                  Icons.close_rounded,
+                                  size: 16,
+                                  color: muted,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
-      ],
-    );
-  }
-
-  // Render close button that closes toast if clicked
-  InkWell _renderCloseButton(BuildContext context) {
-    return InkWell(
-      onTap: () {
-        slideController.reverse();
-        autoDismissTimer?.cancel();
-        Timer(
-          widget.animationDuration,
-          widget.dismissOverlay,
-        );
-      },
-      child: const Icon(
-        Icons.close,
-        color: ThemeColors.primary,
-        size: 20,
       ),
     );
   }
 }
-
-enum Position { Top, Bottom }
-
-enum AnimationType { FromLeft, FromTop, FromRight, FromBottom }

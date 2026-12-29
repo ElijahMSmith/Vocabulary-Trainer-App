@@ -19,7 +19,6 @@ class Review extends StatefulWidget {
   final List<Term> termsToReview;
   final ReviewMode mode;
   final PromptDirection direction;
-  final bool affectSchedule;
   final bool skipReadyCheck;
 
   const Review(
@@ -27,7 +26,6 @@ class Review extends StatefulWidget {
     super.key,
     this.mode = ReviewMode.scheduled,
     this.direction = PromptDirection.termToDef,
-    this.affectSchedule = true,
     this.skipReadyCheck = false,
   });
 
@@ -107,7 +105,7 @@ class _ReviewingState extends State<Review> {
       _correctCount++;
       if (wasOverridden) _overriddenCount++;
       term.successfulAttempts++;
-      if (widget.affectSchedule) {
+      if (widget.mode == ReviewMode.scheduled) {
         if (term.scheduleIndex < _sp.schedule.length) {
           term.scheduleIndex++;
         }
@@ -117,7 +115,7 @@ class _ReviewingState extends State<Review> {
       _missedCount++;
       _missedTerms.add(term);
       term.failedAttempts++;
-      if (widget.affectSchedule) {
+      if (widget.mode == ReviewMode.scheduled) {
         if (_sp.resetAfterMiss) {
           term.scheduleIndex = 0;
         }
@@ -148,7 +146,6 @@ class _ReviewingState extends State<Review> {
           List<Term>.from(_missedTerms),
           mode: ReviewMode.freePlay,
           direction: _direction,
-          affectSchedule: false,
           skipReadyCheck: true,
         ),
       ),
@@ -156,7 +153,6 @@ class _ReviewingState extends State<Review> {
   }
 
   String _appBarTitle() {
-    if (_state == ReviewState.FINISHED) return 'Session Summary';
     final label =
         widget.mode == ReviewMode.freePlay ? 'Free Play' : 'Practice';
     if (_state == ReviewState.ACTIVE && _totalCount > 0) {
@@ -171,37 +167,38 @@ class _ReviewingState extends State<Review> {
     final progress = _state == ReviewState.FINISHED
         ? 1.0
         : (_totalCount == 0 ? 0.0 : _completedCount / _totalCount);
-    final barColor = _state == ReviewState.FINISHED
-        ? ThemeColors.green
-        : (widget.mode == ReviewMode.freePlay
-            ? ThemeColors.blue
-            : ThemeColors.secondary);
+    final barColor = widget.mode == ReviewMode.freePlay
+        ? ThemeColors.blue
+        : ThemeColors.secondary;
+    final showAppBar = _state == ReviewState.ACTIVE;
 
     return Scaffold(
       backgroundColor: ThemeColors.background(context),
-      appBar: AppBar(
-        backgroundColor: ThemeColors.surface(context),
-        elevation: 0,
-        centerTitle: true,
-        title: Text(
-          _appBarTitle(),
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w500,
-            color: ThemeColors.onSurface(context),
-          ),
-        ),
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: Icon(
-            Icons.arrow_back_rounded,
-            color: ThemeColors.onSurface(context),
-          ),
-        ),
-      ),
+      appBar: showAppBar
+          ? AppBar(
+              backgroundColor: ThemeColors.surface(context),
+              elevation: 0,
+              centerTitle: true,
+              title: Text(
+                _appBarTitle(),
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  color: ThemeColors.onSurface(context),
+                ),
+              ),
+              leading: IconButton(
+                onPressed: () => Navigator.pop(context),
+                icon: Icon(
+                  Icons.arrow_back_rounded,
+                  color: ThemeColors.onSurface(context),
+                ),
+              ),
+            )
+          : null,
       body: Column(
         children: [
-          if (_state != ReviewState.READY)
+          if (showAppBar)
             LinearProgressIndicator(
               value: progress,
               minHeight: 5,
@@ -211,53 +208,53 @@ class _ReviewingState extends State<Review> {
               valueColor: AlwaysStoppedAnimation<Color>(barColor),
             ),
           Expanded(
-            child: Center(
-              child: Builder(
-                builder: (context) {
-                  if (_state == ReviewState.READY) {
-                    return ReadyCheck(
-                      availableTerms: _unfinished,
-                      onStart: (selectedTerms, direction) {
-                        _direction = direction;
-                        _unfinished
-                          ..clear()
-                          ..addAll(selectedTerms);
-                        _totalCount = _unfinished.length;
-                        _advanceToNextTerm();
-                      },
-                    );
-                  }
-                  if (_state == ReviewState.ACTIVE && _currentTerm != null) {
-                    final model =
-                        Provider.of<TermListModel>(context, listen: false);
-                    final setNames = _currentTerm!.setIds
-                        .map(model.getSetName)
-                        .where((name) => name.isNotEmpty)
-                        .toList();
-                    return TermReviewer(
+            child: Builder(
+              builder: (context) {
+                if (_state == ReviewState.READY) {
+                  return ReadyCheck(
+                    availableTerms: _unfinished,
+                    onBack: () => Navigator.pop(context),
+                    onStart: (selectedTerms, direction) {
+                      _direction = direction;
+                      _unfinished
+                        ..clear()
+                        ..addAll(selectedTerms);
+                      _totalCount = _unfinished.length;
+                      _advanceToNextTerm();
+                    },
+                  );
+                }
+                if (_state == ReviewState.ACTIVE && _currentTerm != null) {
+                  final model =
+                      Provider.of<TermListModel>(context, listen: false);
+                  final setNames = _currentTerm!.setIds
+                      .map(model.getSetName)
+                      .where((name) => name.isNotEmpty)
+                      .toList();
+                  return Center(
+                    child: TermReviewer(
                       key: ObjectKey(_currentTerm),
                       term: _currentTerm!,
                       mode: widget.mode,
                       promptIsTermToDef: _currentPromptIsTermToDef,
                       setNames: setNames,
-                      affectSchedule: widget.affectSchedule,
                       onResult: _handleResult,
                       onSkip: _handleSkip,
-                    );
-                  }
-                  final model =
-                      Provider.of<TermListModel>(context, listen: false);
-                  return SessionSummary(
-                    correctCount: _correctCount,
-                    missedCount: _missedCount,
-                    overriddenCount: _overriddenCount,
-                    missedTerms: _missedTerms,
-                    getSetName: model.getSetName,
-                    onPracticeMissed: _practiceMissed,
-                    onDone: () => Navigator.pop(context),
+                    ),
                   );
-                },
-              ),
+                }
+                final model =
+                    Provider.of<TermListModel>(context, listen: false);
+                return SessionSummary(
+                  correctCount: _correctCount,
+                  missedCount: _missedCount,
+                  overriddenCount: _overriddenCount,
+                  missedTerms: _missedTerms,
+                  getSetName: model.getSetName,
+                  onPracticeMissed: _practiceMissed,
+                  onDone: () => Navigator.pop(context),
+                );
+              },
             ),
           ),
         ],

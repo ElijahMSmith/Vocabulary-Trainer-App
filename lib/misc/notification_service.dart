@@ -170,7 +170,7 @@ class NotificationService {
       await _plugin.zonedSchedule(
         id: _baseNotificationId + offset,
         title: 'Time to practice!',
-        body: '$dueCount $wordLabel to review',
+        body: 'You have $dueCount $wordLabel to review.',
         scheduledDate: fireTime,
         notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,

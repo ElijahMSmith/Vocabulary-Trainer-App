@@ -37,10 +37,10 @@ class _SettingsState extends State<Settings> {
         reviewIntervals: updated,
       );
       if (!mounted) return;
-      Toast.success('Updated Practice Schedule', context);
+      Toast.success('Updated practice schedule.', context);
       setState(() {});
     } else {
-      Toast.error('Failed to Save Schedule', context);
+      Toast.error('Failed to save schedule.', context);
     }
   }
 
@@ -106,6 +106,7 @@ class _SettingsState extends State<Settings> {
     required IconData icon,
     required Color iconColor,
     required String label,
+    String? subtitle,
     Color? labelColor,
     String? trailingText,
     Widget? trailingWidget,
@@ -114,10 +115,13 @@ class _SettingsState extends State<Settings> {
   }) {
     final isDark = ThemeColors.isDark(context);
     final bgAlpha = isDark ? 0.16 : 0.10;
-    final rowContent = SizedBox(
-      height: 50,
+    final rowContent = ConstrainedBox(
+      constraints: BoxConstraints(minHeight: subtitle != null ? 58 : 50),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 13),
+        padding: EdgeInsets.symmetric(
+          horizontal: 13,
+          vertical: subtitle != null ? 9 : 0,
+        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -133,13 +137,31 @@ class _SettingsState extends State<Settings> {
             ),
             const SizedBox(width: 11),
             Expanded(
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w500,
-                  color: labelColor ?? ThemeColors.onSurface(context),
-                ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w500,
+                      color: labelColor ?? ThemeColors.onSurface(context),
+                      height: 1.2,
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: ThemeColors.muted(context),
+                        height: 1.25,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
             if (trailingText != null) ...[
@@ -175,6 +197,7 @@ class _SettingsState extends State<Settings> {
     required IconData icon,
     required Color iconColor,
     required String label,
+    String? subtitle,
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
@@ -183,6 +206,7 @@ class _SettingsState extends State<Settings> {
       icon: icon,
       iconColor: iconColor,
       label: label,
+      subtitle: subtitle,
       trailingWidget: Transform.scale(
         scale: 0.85,
         child: Switch(
@@ -270,6 +294,7 @@ class _SettingsState extends State<Settings> {
                       icon: Icons.restart_alt_rounded,
                       iconColor: purple,
                       label: "Reset After Miss",
+                      subtitle: "Restart review schedule when you miss a word",
                       value: sp.resetAfterMiss,
                       onChanged: (newVal) {
                         setState(() => sp.updateResetAfterMiss(newVal));
@@ -279,6 +304,7 @@ class _SettingsState extends State<Settings> {
                       icon: Icons.text_fields_rounded,
                       iconColor: blue,
                       label: "Case-Sensitive Grading",
+                      subtitle: "Require exact uppercase and lowercase",
                       value: sp.caseSensitiveGrading,
                       onChanged: (newVal) {
                         setState(() => sp.updateCaseSensitiveGrading(newVal));
@@ -313,10 +339,10 @@ class _SettingsState extends State<Settings> {
                             bool success = await db.resetAllWaits();
                             if (!context.mounted) return;
                             if (success) {
-                              Toast.success("Successfully Reset", context);
+                              Toast.success("Successfully reset.", context);
                               termModel.resetTermWaits();
                             } else {
-                              Toast.error("Reset Failed", context);
+                              Toast.error("Reset failed.", context);
                             }
                           },
                         ).show(context);
@@ -338,10 +364,10 @@ class _SettingsState extends State<Settings> {
                             bool success = await db.deleteAllTerms();
                             if (!context.mounted) return;
                             if (success) {
-                              Toast.success("Successfully Deleted", context);
+                              Toast.success("Successfully deleted.", context);
                               termModel.clear();
                             } else {
-                              Toast.error("Deletion Failed", context);
+                              Toast.error("Deletion failed.", context);
                             }
                           },
                         ).show(context);

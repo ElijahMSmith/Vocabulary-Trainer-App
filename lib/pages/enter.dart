@@ -51,14 +51,14 @@ class _EnterState extends State<Enter> {
         .toList();
 
     if (nonEmptyTerms.isEmpty) {
-      Toast.error("No Terms to Add", context);
+      Toast.error("No terms to add.", context);
       return;
     }
 
     await db.insertNewTerms(nonEmptyTerms);
     if (!mounted) return;
     Provider.of<TermListModel>(context, listen: false).addAll(nonEmptyTerms);
-    Toast.success("Created Terms!", context);
+    Toast.success("Created terms.", context);
 
     setState(() {
       for (int i = _allTerms.length - 1; i >= 0; i--) {

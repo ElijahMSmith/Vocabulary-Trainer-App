@@ -14,7 +14,7 @@ class ManageSetsPage extends StatelessWidget {
     final name = await showSetNameDialog(context);
     if (name == null || !context.mounted) return;
     await model.createSet(name);
-    if (context.mounted) Toast.success('Created "$name"', context);
+    if (context.mounted) Toast.success('Created "$name".', context);
   }
 
   Future<void> _renameSet(
@@ -32,9 +32,9 @@ class ManageSetsPage extends StatelessWidget {
     final ok = await model.renameSet(setItem.id, newName);
     if (!context.mounted) return;
     if (ok) {
-      Toast.success('Renamed to "$newName"', context);
+      Toast.success('Renamed to "$newName".', context);
     } else {
-      Toast.error('A set with that name already exists', context);
+      Toast.error('A set with that name already exists.', context);
     }
   }
 
@@ -51,9 +51,9 @@ class ManageSetsPage extends StatelessWidget {
         final ok = await model.deleteSet(setItem.id);
         if (!context.mounted) return;
         if (ok) {
-          Toast.success('Deleted "${setItem.name}"', context);
+          Toast.success('Deleted "${setItem.name}".', context);
         } else {
-          Toast.error('Deletion Failed', context);
+          Toast.error('Deletion failed.', context);
         }
       },
     ).show(context);
@@ -112,26 +112,25 @@ class ManageSetsPage extends StatelessWidget {
                           ),
                         ),
                       ),
-                      TextButton(
-                        onPressed: () => _createSet(context, model),
-                        style: TextButton.styleFrom(
-                          backgroundColor: accent,
-                          foregroundColor: Colors.white,
+                      InkWell(
+                        borderRadius: BorderRadius.circular(999),
+                        onTap: () => _createSet(context, model),
+                        child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 14,
                             vertical: 7,
                           ),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          shape: RoundedRectangleBorder(
+                          decoration: BoxDecoration(
+                            color: accent,
                             borderRadius: BorderRadius.circular(999),
                           ),
-                        ),
-                        child: const Text(
-                          '+ New',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                          child: const Text(
+                            '+ New',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ),
@@ -142,13 +141,13 @@ class ManageSetsPage extends StatelessWidget {
                     Expanded(
                       child: Center(
                         child: Text(
-                          'No sets yet.\nCreate one to group and mix words in Free Play.',
+                          'No sets yet.\nTap + New to group and mix words in Free Play.',
                           textAlign: TextAlign.center,
                           style: TextStyle(fontSize: 15, color: muted),
                         ),
                       ),
                     )
-                  else ...[
+                  else
                     Expanded(
                       child: SingleChildScrollView(
                         child: Column(
@@ -305,26 +304,6 @@ class ManageSetsPage extends StatelessWidget {
                         ),
                       ),
                     ),
-                  ],
-                  const SizedBox(height: 12),
-                  ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: accent,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                    ),
-                    onPressed: () => _createSet(context, model),
-                    icon: const Icon(Icons.add_rounded, size: 20),
-                    label: const Text(
-                      'Create New Set',
-                      style:
-                          TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                    ),
-                  ),
                 ],
               ),
             ),

@@ -36,7 +36,7 @@ class _SearchState extends State<Search> {
     bool success = await _db.deleteTerm(_currentTerm!);
 
     if (mounted && success) {
-      Toast.success("Successfully Deleted", context);
+      Toast.success("Successfully deleted.", context);
       Provider.of<TermListModel>(context, listen: false).remove(_currentTerm!);
 
       setState(() {
@@ -44,7 +44,7 @@ class _SearchState extends State<Search> {
         _searchKey = UniqueKey();
       });
     } else if (mounted) {
-      Toast.error("Deletion Failed", context);
+      Toast.error("Deletion failed.", context);
     }
   }
 
@@ -53,14 +53,14 @@ class _SearchState extends State<Search> {
     bool success = await _db.resetWait(_currentTerm!);
 
     if (mounted && success) {
-      Toast.success("Successfully Reset", context);
+      Toast.success("Successfully reset.", context);
       setState(() {
         _currentTerm!.scheduleIndex = 0;
       });
       Provider.of<TermListModel>(context, listen: false)
           .updateTerm(_currentTerm!);
     } else if (mounted) {
-      Toast.error("Reset Failed", context);
+      Toast.error("Reset failed.", context);
     }
   }
 

@@ -11,7 +11,6 @@ class TermReviewer extends StatefulWidget {
   final ReviewMode mode;
   final bool promptIsTermToDef;
   final List<String> setNames;
-  final bool affectSchedule;
   final void Function({required bool isCorrect, required bool wasOverridden})
       onResult;
   final VoidCallback onSkip;
@@ -22,7 +21,6 @@ class TermReviewer extends StatefulWidget {
     required this.mode,
     required this.promptIsTermToDef,
     required this.setNames,
-    required this.affectSchedule,
     required this.onResult,
     required this.onSkip,
   });
@@ -71,7 +69,9 @@ class _TermReviewerState extends State<TermReviewer> {
   }
 
   String _nextSchedulePreview({required bool correct}) {
-    if (!widget.affectSchedule) return 'Schedule unchanged in Free Play.';
+    if (widget.mode == ReviewMode.freePlay) {
+      return 'Schedule unchanged in Free Play.';
+    }
     final schedule = _sp.schedule;
     if (correct) {
       final nextIndex = widget.term.scheduleIndex + 1;
@@ -162,7 +162,7 @@ class _TermReviewerState extends State<TermReviewer> {
               InkWell(
                 borderRadius: BorderRadius.circular(18),
                 onTap: () {
-                  Toast.info('Audio playback coming soon', context);
+                  Toast.info('Audio playback coming soon.', context);
                 },
                 child: Container(
                   width: 68,

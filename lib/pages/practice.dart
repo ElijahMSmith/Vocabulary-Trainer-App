@@ -101,12 +101,6 @@ class _PracticeState extends State<Practice> {
     return Consumer<TermListModel>(
       builder: (context, termModel, child) {
         final reviewableTerms = getReviewableTerms(termModel.terms);
-        final reviewedCount = termModel.terms
-            .where((t) =>
-                t.successfulAttempts > 0 ||
-                t.failedAttempts > 0 ||
-                t.scheduleIndex > 0)
-            .length;
         final previewSets = termModel.sets.take(4).toList();
 
         return Scaffold(
@@ -117,29 +111,14 @@ class _PracticeState extends State<Practice> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Text(
-                        "Today's Goal",
-                        style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.4,
-                          color: fg,
-                        ),
-                      ),
-                      Text(
-                        "${termModel.terms.length} saved",
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: muted,
-                        ),
-                      ),
-                    ],
+                  Text(
+                    "Today's Goal",
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.4,
+                      color: fg,
+                    ),
                   ),
                   const SizedBox(height: 14),
                   ReviewBubble(
@@ -159,12 +138,6 @@ class _PracticeState extends State<Practice> {
                         context,
                         '${termModel.sets.length}',
                         'Sets',
-                      ),
-                      const SizedBox(width: 8),
-                      _statTile(
-                        context,
-                        '$reviewedCount',
-                        'Reviewed',
                       ),
                     ],
                   ),

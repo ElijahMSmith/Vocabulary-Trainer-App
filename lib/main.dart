@@ -53,26 +53,26 @@ class Framework extends StatefulWidget {
 enum AppState { READY, LOADING, FAILED }
 
 class _FrameworkState extends State<Framework> {
-  DBHelper db = DBHelper();
-  SPHelper sp = SPHelper();
+  final DBHelper db = DBHelper();
+  final SPHelper sp = SPHelper();
+  final GlobalKey<NavigatorState> _settingsNavKey = GlobalKey<NavigatorState>();
 
   AppState loadingState = AppState.LOADING;
 
   late PageController _pageController;
-  int _pageIndex = 1;
+  int _pageIndex = 0;
 
   @override
   void initState() {
     super.initState();
-
     _pageController = PageController(initialPage: _pageIndex, keepPage: true);
     loadResources();
   }
 
   @override
   void dispose() {
-    super.dispose();
     _pageController.dispose();
+    super.dispose();
   }
 
   void loadResources() async {
@@ -108,27 +108,57 @@ class _FrameworkState extends State<Framework> {
   }
 
   void _handleTap(int index) {
+    if (index == 3 && _pageIndex == 3) {
+      // Tapping Settings again pops any open sub-page back to root Settings.
+      _settingsNavKey.currentState?.popUntil((route) => route.isFirst);
+      return;
+    }
     setState(() {
       _pageIndex = index;
-      _pageController.animateToPage(index,
-          duration: const Duration(milliseconds: 350), curve: Curves.easeOut);
+      _pageController.animateToPage(
+        index,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOut,
+      );
     });
   }
 
-  BottomNavigationBarItem createNavigationBarItem(
-      IconData type, String label, int index) {
-    const SIZE_ACTIVE = 35.0;
-    const SIZE_INACTIVE = 30.0;
+  Widget _buildNavItem({
+    required IconData icon,
+    required IconData activeIcon,
+    required String label,
+    required int index,
+  }) {
+    final isActive = _pageIndex == index;
+    final color = isActive
+        ? ThemeColors.accentPurple(context)
+        : ThemeColors.muted(context);
 
-    return BottomNavigationBarItem(
-      icon: Container(
-        padding: const EdgeInsets.symmetric(vertical: 0),
-        child: Icon(
-          type,
-          size: _pageIndex == index ? SIZE_ACTIVE : SIZE_INACTIVE,
+    return Expanded(
+      child: InkWell(
+        onTap: () => _handleTap(index),
+        splashColor: Colors.transparent,
+        highlightColor: Colors.transparent,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(isActive ? activeIcon : icon, size: 22, color: color),
+              const SizedBox(height: 3),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
+                  color: color,
+                  height: 1.0,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-      label: label,
     );
   }
 
@@ -144,49 +174,58 @@ class _FrameworkState extends State<Framework> {
           onPageChanged: (index) {
             setState(() => _pageIndex = index);
           },
-          children: const [
-            Enter(),
-            Practice(),
-            Search(),
-            Settings(),
+          children: [
+            const Practice(),
+            const Enter(),
+            const Search(),
+            Navigator(
+              key: _settingsNavKey,
+              onGenerateRoute: (routeSettings) => MaterialPageRoute<void>(
+                builder: (_) => const Settings(),
+              ),
+            ),
           ],
         ),
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          borderRadius: const BorderRadius.only(
-            topRight: Radius.circular(20),
-            topLeft: Radius.circular(20),
+          color: ThemeColors.surface(context),
+          border: Border(
+            top: BorderSide(
+              color: ThemeColors.border(context, 0.14),
+              width: 1,
+            ),
           ),
-          boxShadow: [
-            BoxShadow(
-              blurRadius: 5,
-              color: Colors.black.withValues(alpha: .25),
-            )
-          ],
         ),
-        child: ClipRRect(
-          borderRadius: const BorderRadius.only(
-            topRight: Radius.circular(20),
-            topLeft: Radius.circular(20),
-          ),
-          child: BottomNavigationBar(
-            backgroundColor: ThemeColors.surface(context),
-            items: <BottomNavigationBarItem>[
-              createNavigationBarItem(Icons.add_circle_rounded, "Enter", 0),
-              createNavigationBarItem(
-                  Icons.fitness_center_rounded, "Practice", 1),
-              createNavigationBarItem(Icons.search_rounded, "Search", 2),
-              createNavigationBarItem(Icons.settings_rounded, "Settings", 3),
+        child: SafeArea(
+          top: false,
+          child: Row(
+            children: [
+              _buildNavItem(
+                icon: Icons.adjust_rounded,
+                activeIcon: Icons.adjust_rounded,
+                label: 'Practice',
+                index: 0,
+              ),
+              _buildNavItem(
+                icon: Icons.add_circle_outline_rounded,
+                activeIcon: Icons.add_circle_rounded,
+                label: 'Enter',
+                index: 1,
+              ),
+              _buildNavItem(
+                icon: Icons.search_rounded,
+                activeIcon: Icons.search_rounded,
+                label: 'Search',
+                index: 2,
+              ),
+              _buildNavItem(
+                icon: Icons.settings_outlined,
+                activeIcon: Icons.settings_rounded,
+                label: 'Settings',
+                index: 3,
+              ),
             ],
-            type: BottomNavigationBarType.fixed,
-            onTap: _handleTap,
-            currentIndex: _pageIndex,
-            showSelectedLabels: false,
-            showUnselectedLabels: false,
-            selectedItemColor: ThemeColors.accentPurple(context),
-            unselectedItemColor:
-                ThemeColors.onSurface(context).withValues(alpha: .3),
           ),
         ),
       ),
