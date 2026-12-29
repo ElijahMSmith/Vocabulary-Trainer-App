@@ -71,13 +71,13 @@ class _ConfirmationDialogueState extends State<ConfirmationDialogue>
 
       _confirmAnimationController = AnimationController(
         vsync: this,
-        duration: const Duration(milliseconds: 300),
+        duration: const Duration(milliseconds: 250),
       );
 
       _confirmAnimation = ColorTween(
-              begin: buttonColor.withValues(alpha: .6),
-              end: buttonColor.withValues(alpha: 1))
-          .animate(_confirmAnimationController);
+        begin: buttonColor.withValues(alpha: .45),
+        end: buttonColor.withValues(alpha: 1),
+      ).animate(_confirmAnimationController);
 
       _confirmController.addListener(() {
         setState(() {
@@ -113,9 +113,9 @@ class _ConfirmationDialogueState extends State<ConfirmationDialogue>
     return !widget.hasWrittenConfirmation || newText.toUpperCase() == "CONFIRM";
   }
 
-  Widget textButtonWidget(bool enabled, Color? backgroundColor) {
+  Widget _confirmButton(bool enabled, Color? backgroundColor) {
     return TextButton(
-      onPressed: confirmButtonEnabled
+      onPressed: enabled
           ? () {
               _opacityAnimationController.reverse().whenComplete(() {
                 widget.overlayRef?.remove();
@@ -123,22 +123,20 @@ class _ConfirmationDialogueState extends State<ConfirmationDialogue>
               });
             }
           : null,
-      style: ButtonStyle(
-        padding: WidgetStateProperty.all(const EdgeInsets.all(12)),
-        backgroundColor:
-            WidgetStateProperty.all(backgroundColor ?? ThemeColors.blue),
-        shape: WidgetStateProperty.all<RoundedRectangleBorder>(
-          RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
+      style: TextButton.styleFrom(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        backgroundColor: backgroundColor ?? buttonColor,
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(11),
         ),
       ),
       child: const Text(
         "CONFIRM",
         style: TextStyle(
-          color: ThemeColors.primary,
-          fontSize: 22,
-          fontWeight: FontWeight.w600,
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.4,
         ),
       ),
     );
@@ -147,7 +145,9 @@ class _ConfirmationDialogueState extends State<ConfirmationDialogue>
   @override
   Widget build(BuildContext context) {
     final onSurface = ThemeColors.onSurface(context);
+    final muted = ThemeColors.muted(context);
     final isDark = ThemeColors.isDark(context);
+    final dangerColor = ThemeColors.accentRed(context);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -156,7 +156,7 @@ class _ConfirmationDialogueState extends State<ConfirmationDialogue>
         child: Stack(
           children: [
             ModalBarrier(
-              color: Colors.black.withValues(alpha: .6),
+              color: Colors.black.withValues(alpha: isDark ? 0.68 : 0.42),
               dismissible: true,
               onDismiss: () {
                 _opacityAnimationController
@@ -166,81 +166,98 @@ class _ConfirmationDialogueState extends State<ConfirmationDialogue>
             ),
             Center(
               child: Container(
-                width: MediaQuery.of(context).size.width * .85,
+                width: MediaQuery.of(context).size.width * .84,
+                constraints: const BoxConstraints(maxWidth: 360),
                 decoration: BoxDecoration(
-                  borderRadius: const BorderRadius.all(
-                    Radius.circular(30),
-                  ),
+                  borderRadius: BorderRadius.circular(22),
                   color: ThemeColors.elevated(context),
-                  border:
-                      isDark ? Border.all(color: ThemeColors.darkBorder) : null,
+                  border: Border.all(
+                    color: widget.friendly
+                        ? ThemeColors.border(context, 0.14)
+                        : dangerColor.withValues(alpha: 0.42),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      blurRadius: 28,
+                      offset: const Offset(0, 10),
+                      color: Colors.black
+                          .withValues(alpha: isDark ? 0.55 : 0.20),
+                    ),
+                  ],
                 ),
-                padding:
-                    const EdgeInsets.symmetric(vertical: 30, horizontal: 30),
+                padding: const EdgeInsets.all(20),
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
                       widget.title,
                       style: TextStyle(
                         color: onSurface,
-                        fontSize: 38,
+                        fontSize: 22,
                         fontWeight: FontWeight.w700,
                       ),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 25),
+                    const SizedBox(height: 8),
                     Text(
                       widget.bodyText,
                       style: TextStyle(
-                        color: onSurface,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w500,
+                        color: muted,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w400,
                       ),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 25),
+                    const SizedBox(height: 16),
                     if (widget.hasWrittenConfirmation) ...[
                       TextField(
                         controller: _confirmController,
                         decoration: InputDecoration(
+                          isDense: true,
+                          filled: true,
+                          fillColor: ThemeColors.inputFill(context),
                           hintText: "CONFIRM",
                           hintStyle: TextStyle(
                             color: ThemeColors.hint(context),
                             fontWeight: FontWeight.w500,
-                            fontSize: 20,
+                            fontSize: 15,
                           ),
-                          enabledBorder: UnderlineInputBorder(
+                          contentPadding:
+                              const EdgeInsets.symmetric(vertical: 11),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
                             borderSide: BorderSide(
-                              color: ThemeColors.border(context, 0.45),
+                              color: ThemeColors.border(context, 0.16),
                             ),
                           ),
-                          focusedBorder: UnderlineInputBorder(
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
                             borderSide: BorderSide(
-                              color: ThemeColors.accentPurple(context),
-                              width: 1.5,
+                              color: widget.friendly
+                                  ? ThemeColors.accentBlue(context)
+                                  : dangerColor,
+                              width: 1.4,
                             ),
                           ),
                         ),
                         style: TextStyle(
                           color: onSurface,
-                          fontWeight: FontWeight.w500,
-                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 15,
                         ),
                         textAlign: TextAlign.center,
                       ),
-                      const SizedBox(height: 25),
+                      const SizedBox(height: 14),
                       AnimatedBuilder(
                         animation: _confirmAnimation,
-                        builder: (context, child) => textButtonWidget(
-                            confirmButtonEnabled, _confirmAnimation.value),
+                        builder: (context, child) => _confirmButton(
+                          confirmButtonEnabled,
+                          _confirmAnimation.value,
+                        ),
                       ),
-                    ],
-                    if (!widget.hasWrittenConfirmation) ...[
-                      textButtonWidget(confirmButtonEnabled, buttonColor),
-                    ],
+                    ] else
+                      _confirmButton(confirmButtonEnabled, buttonColor),
                   ],
                 ),
               ),

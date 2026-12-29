@@ -3,7 +3,6 @@ import 'package:vocab_trainer_app/misc/colors.dart';
 import 'package:vocab_trainer_app/misc/notification_service.dart';
 import 'package:vocab_trainer_app/misc/shared_preferences_helper.dart';
 import 'package:vocab_trainer_app/models/notification_schedule.dart';
-import 'package:vocab_trainer_app/widgets/miscellaneous/app_bar.dart';
 import 'package:vocab_trainer_app/widgets/miscellaneous/toast.dart';
 
 class NotificationsPage extends StatefulWidget {
@@ -76,21 +75,27 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   Widget _quickPresetButton(String label, List<int> days, TimeOfDay initial) {
     final accent = ThemeColors.accentPurple(context);
+    final isDark = ThemeColors.isDark(context);
     return Expanded(
-      child: OutlinedButton(
-        onPressed: () => _applyToDays(days, initial),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: accent,
-          side: BorderSide(color: accent.withValues(alpha: 0.45)),
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: () => _applyToDays(days, initial),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
+          decoration: BoxDecoration(
+            color: accent.withValues(alpha: isDark ? 0.16 : 0.10),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: accent.withValues(alpha: 0.4)),
           ),
-        ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: accent,
+            ),
+          ),
         ),
       ),
     );
@@ -101,179 +106,268 @@ class _NotificationsPageState extends State<NotificationsPage> {
     final surface = ThemeColors.surface(context);
     final fg = ThemeColors.onSurface(context);
     final muted = ThemeColors.muted(context);
-    final border = ThemeColors.border(context);
+    final border = ThemeColors.border(context, 0.14);
     final accent = ThemeColors.accentPurple(context);
+    final blue = ThemeColors.accentBlue(context);
+    final isDark = ThemeColors.isDark(context);
 
     return Scaffold(
       backgroundColor: ThemeColors.background(context),
-      appBar: ThemedAppBar('Notifications'),
-      body: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: surface,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: border),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
                 children: [
-                  Text(
-                    'QUICK SET',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.6,
-                      color: muted,
+                  InkWell(
+                    borderRadius: BorderRadius.circular(999),
+                    onTap: () => Navigator.pop(context),
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: surface,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: border),
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        Icons.chevron_left_rounded,
+                        color: fg,
+                        size: 22,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      _quickPresetButton(
-                        'Weekdays',
-                        const [
-                          DateTime.monday,
-                          DateTime.tuesday,
-                          DateTime.wednesday,
-                          DateTime.thursday,
-                          DateTime.friday,
-                        ],
-                        const TimeOfDay(hour: 19, minute: 0),
-                      ),
-                      const SizedBox(width: 8),
-                      _quickPresetButton(
-                        'Weekends',
-                        const [DateTime.saturday, DateTime.sunday],
-                        const TimeOfDay(hour: 10, minute: 0),
-                      ),
-                      const SizedBox(width: 8),
-                      _quickPresetButton(
-                        'All Days',
-                        const [
-                          DateTime.monday,
-                          DateTime.tuesday,
-                          DateTime.wednesday,
-                          DateTime.thursday,
-                          DateTime.friday,
-                          DateTime.saturday,
-                          DateTime.sunday,
-                        ],
-                        const TimeOfDay(hour: 19, minute: 0),
-                      ),
-                    ],
+                  const SizedBox(width: 10),
+                  Text(
+                    'Notifications',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.3,
+                      color: fg,
+                    ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 14),
-            Expanded(
-              child: ListView.separated(
-                itemCount: 7,
-                separatorBuilder: (_, __) => const SizedBox(height: 8),
-                itemBuilder: (context, index) {
-                  final weekday = DateTime.monday + index;
-                  final reminder = _schedule[weekday]!;
-                  final dayName = weekdayNames[weekday]!;
-                  final formattedTime =
-                      reminder.timeOfDay.format(context);
-
-                  return Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 10,
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: border),
+                  boxShadow: [
+                    BoxShadow(
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                      color: ThemeColors.shadow(context, 0.04),
                     ),
-                    decoration: BoxDecoration(
-                      color: surface,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: border),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'QUICK SET',
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.7,
+                        color: muted,
+                      ),
                     ),
-                    child: Row(
+                    const SizedBox(height: 9),
+                    Row(
                       children: [
-                        Expanded(
-                          child: Text(
-                            dayName,
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w500,
-                              color: reminder.enabled ? fg : muted,
-                            ),
-                          ),
+                        _quickPresetButton(
+                          'Weekdays',
+                          const [
+                            DateTime.monday,
+                            DateTime.tuesday,
+                            DateTime.wednesday,
+                            DateTime.thursday,
+                            DateTime.friday,
+                          ],
+                          const TimeOfDay(hour: 19, minute: 0),
                         ),
-                        InkWell(
-                          borderRadius: BorderRadius.circular(10),
-                          onTap: () => _pickTimeForDay(weekday),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 7,
-                            ),
-                            decoration: BoxDecoration(
-                              color: reminder.enabled
-                                  ? accent.withValues(alpha: 0.12)
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: reminder.enabled
-                                    ? accent.withValues(alpha: 0.45)
-                                    : border,
-                              ),
-                            ),
-                            child: Text(
-                              formattedTime,
-                              style: TextStyle(
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w600,
-                                color: reminder.enabled ? accent : muted,
-                              ),
-                            ),
-                          ),
+                        const SizedBox(width: 7),
+                        _quickPresetButton(
+                          'Weekends',
+                          const [DateTime.saturday, DateTime.sunday],
+                          const TimeOfDay(hour: 10, minute: 0),
                         ),
-                        const SizedBox(width: 8),
-                        Switch(
-                          value: reminder.enabled,
-                          activeThumbColor: accent,
-                          onChanged: (val) {
-                            setState(() {
-                              _schedule[weekday] =
-                                  reminder.copyWith(enabled: val);
-                            });
-                          },
+                        const SizedBox(width: 7),
+                        _quickPresetButton(
+                          'All Days',
+                          const [
+                            DateTime.monday,
+                            DateTime.tuesday,
+                            DateTime.wednesday,
+                            DateTime.thursday,
+                            DateTime.friday,
+                            DateTime.saturday,
+                            DateTime.sunday,
+                          ],
+                          const TimeOfDay(hour: 19, minute: 0),
                         ),
                       ],
                     ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'Reminders are scheduled locally on Android and iOS using your device timezone.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 11.5, color: muted),
-            ),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: _save,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: ThemeColors.blue,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(50),
+                  ],
                 ),
               ),
-              child: const Text(
-                'Save Reminder Schedule',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+              const SizedBox(height: 14),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          color: surface,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: border),
+                          boxShadow: [
+                            BoxShadow(
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                              color: ThemeColors.shadow(context, 0.04),
+                            ),
+                          ],
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(
+                          children: [
+                            for (int i = 0; i < 7; i++) ...[
+                              Builder(
+                                builder: (context) {
+                                  final weekday = DateTime.monday + i;
+                                  final reminder = _schedule[weekday]!;
+                                  final dayName = weekdayNames[weekday]!;
+                                  final formattedTime =
+                                      reminder.timeOfDay.format(context);
+                                  return SizedBox(
+                                    height: 48,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 14),
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              dayName,
+                                              style: TextStyle(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w500,
+                                                color: reminder.enabled
+                                                    ? fg
+                                                    : muted,
+                                              ),
+                                            ),
+                                          ),
+                                          InkWell(
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                            onTap: () =>
+                                                _pickTimeForDay(weekday),
+                                            child: Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 10,
+                                                vertical: 5,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: reminder.enabled
+                                                    ? accent.withValues(
+                                                        alpha: isDark
+                                                            ? 0.16
+                                                            : 0.10,
+                                                      )
+                                                    : Colors.transparent,
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                                border: Border.all(
+                                                  color: reminder.enabled
+                                                      ? accent.withValues(
+                                                          alpha: 0.42)
+                                                      : border,
+                                                ),
+                                              ),
+                                              child: Text(
+                                                formattedTime,
+                                                style: TextStyle(
+                                                  fontSize: 12.5,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: reminder.enabled
+                                                      ? accent
+                                                      : muted,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Transform.scale(
+                                            scale: 0.85,
+                                            child: Switch(
+                                              value: reminder.enabled,
+                                              activeThumbColor: Colors.white,
+                                              activeTrackColor: accent,
+                                              materialTapTargetSize:
+                                                  MaterialTapTargetSize
+                                                      .shrinkWrap,
+                                              onChanged: (val) {
+                                                setState(() {
+                                                  _schedule[weekday] = reminder
+                                                      .copyWith(enabled: val);
+                                                });
+                                              },
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                              if (i < 6)
+                                Divider(
+                                    height: 1, thickness: 1, color: border),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        'Scheduled locally on Android and iOS using your device timezone.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 11.5, color: muted),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(height: 4),
-          ],
+              const SizedBox(height: 12),
+              ElevatedButton(
+                onPressed: _save,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: blue,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+                child: const Text(
+                  'Save Reminder Schedule',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

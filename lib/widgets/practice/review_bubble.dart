@@ -13,11 +13,11 @@ class ReviewBubble extends StatelessWidget {
     required this.onPress,
   });
 
-  Widget buildReviewButton(BuildContext context) {
+  Widget _buildReviewButton(BuildContext context) {
     final isDark = ThemeColors.isDark(context);
     return TextButton.icon(
       style: TextButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         backgroundColor: isDark ? ThemeColors.darkSurface : ThemeColors.primary,
         minimumSize: Size.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -27,15 +27,15 @@ class ReviewBubble extends StatelessWidget {
       ),
       onPressed: onPress,
       icon: Icon(
-        Icons.arrow_circle_right_outlined,
+        Icons.play_arrow_rounded,
         size: 18,
         color: ThemeColors.accentPurple(context),
       ),
       label: Text(
-        "Practice",
+        "Practice Now",
         style: TextStyle(
-          fontSize: 15,
-          fontWeight: FontWeight.w500,
+          fontSize: 13.5,
+          fontWeight: FontWeight.w600,
           color: ThemeColors.onSurface(context),
         ),
       ),
@@ -44,19 +44,28 @@ class ReviewBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeColors.isDark(context);
     return Container(
       decoration: BoxDecoration(
-        color: ThemeColors.secondary,
-        borderRadius: const BorderRadius.all(Radius.circular(24)),
-        boxShadow: [
-          BoxShadow(
-            blurRadius: 4,
-            offset: const Offset(0, 3),
-            color: Colors.black.withValues(alpha: .18),
-          ),
-        ],
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isDark
+              ? const [Color(0xFF6E62CC), Color(0xFF5B4FC0)]
+              : const [Color(0xFF675BC3), Color(0xFF574BB4)],
+        ),
+        borderRadius: const BorderRadius.all(Radius.circular(20)),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
+                  color: ThemeColors.secondary.withValues(alpha: 0.24),
+                ),
+              ],
       ),
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 22),
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -69,30 +78,32 @@ class ReviewBubble extends StatelessWidget {
                 Text(
                   termCount > 0
                       ? "Review $termCount ${makePluralIfNeeded("Term", termCount)}!"
-                      : "No Pending Terms!",
+                      : "All Caught Up!",
                   style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w700,
                     color: Colors.white,
                   ),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: 2),
                 Text(
-                  termCount > 0 ? "You got this." : "Nice work.",
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w300,
-                    color: Colors.white,
+                  termCount > 0
+                      ? "Scheduled for today."
+                      : "Nice work — nothing due right now.",
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                    color: Colors.white.withValues(alpha: 0.9),
                   ),
                 ),
                 const SizedBox(height: 12),
                 termCount > 0
-                    ? buildReviewButton(context)
+                    ? _buildReviewButton(context)
                     : const Text(
                         "See You Tomorrow!",
                         style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
                           color: Colors.white,
                         ),
                       ),
@@ -100,10 +111,17 @@ class ReviewBubble extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          SvgPicture.asset(
-            "assets/icons/brain.svg",
-            width: 78,
-            height: 78,
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            padding: const EdgeInsets.all(10),
+            child: SvgPicture.asset(
+              "assets/icons/brain.svg",
+            ),
           ),
         ],
       ),

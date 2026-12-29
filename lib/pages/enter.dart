@@ -9,8 +9,6 @@ import 'package:vocab_trainer_app/misc/shared_preferences_helper.dart';
 import 'package:vocab_trainer_app/models/term_list.dart';
 import 'package:vocab_trainer_app/models/term.dart';
 import 'package:vocab_trainer_app/models/term_set.dart';
-import 'package:vocab_trainer_app/widgets/miscellaneous/app_bar.dart';
-import 'package:vocab_trainer_app/widgets/enter/add_button.dart';
 import 'package:vocab_trainer_app/widgets/enter/term_input_card.dart';
 import 'package:vocab_trainer_app/widgets/miscellaneous/toast.dart';
 import 'package:vocab_trainer_app/widgets/overlays/create_set_dialog.dart';
@@ -68,7 +66,7 @@ class _EnterState extends State<Enter> {
         listKey.currentState?.removeItem(
           i,
           (context, animation) =>
-              slidingItem(context, removed, animation, const []),
+              slidingItem(context, removed, i, animation, const []),
           duration: Duration(milliseconds: (ANIM_DURATION / 2).floor()),
         );
       }
@@ -82,9 +80,11 @@ class _EnterState extends State<Enter> {
     final sets = Provider.of<TermListModel>(context, listen: false).sets;
     listKey.currentState?.removeItem(
       index,
-      (context, animation) => slidingItem(context, removed, animation, sets),
+      (context, animation) =>
+          slidingItem(context, removed, index, animation, sets),
       duration: Duration(milliseconds: (ANIM_DURATION / 2).floor()),
     );
+    setState(() {});
   }
 
   void _createTerm() {
@@ -106,6 +106,7 @@ class _EnterState extends State<Enter> {
       _allTerms.length - 1,
       duration: Duration(milliseconds: ANIM_DURATION),
     );
+    setState(() {});
     Timer(
       Duration(milliseconds: ANIM_DURATION + 100),
       () {
@@ -138,33 +139,36 @@ class _EnterState extends State<Enter> {
     final accent = ThemeColors.accentPurple(context);
     final surface = ThemeColors.surface(context);
     final onSurface = ThemeColors.onSurface(context);
-    final border = ThemeColors.border(context, 0.2);
+    final border = ThemeColors.border(context, 0.14);
 
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(10, 10, 10, 0),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
       decoration: BoxDecoration(
         color: surface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: border,
-          width: isDark ? 1.0 : 0.5,
-        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: border),
+        boxShadow: [
+          BoxShadow(
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+            color: ThemeColors.shadow(context, 0.04),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'ASSIGN NEW TERMS TO SET(S)',
+            'DEFAULT SET(S)',
             style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.6,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.7,
               color: ThemeColors.muted(context),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 7),
           Wrap(
             spacing: 6,
             runSpacing: 6,
@@ -186,8 +190,9 @@ class _EnterState extends State<Enter> {
                   selectedColor: accent,
                   backgroundColor: ThemeColors.elevated(context),
                   side: BorderSide(
-                    color:
-                        _defaultSetIds.contains(setItem.id) ? accent : border,
+                    color: _defaultSetIds.contains(setItem.id)
+                        ? accent
+                        : ThemeColors.border(context, 0.18),
                   ),
                   visualDensity: VisualDensity.compact,
                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -212,14 +217,12 @@ class _EnterState extends State<Enter> {
                   '+ New Set',
                   style: TextStyle(
                     fontSize: 12,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w600,
                     color: accent,
                   ),
                 ),
-                backgroundColor: accent.withValues(alpha: 0.12),
-                side: BorderSide(
-                  color: accent.withValues(alpha: 0.45),
-                ),
+                backgroundColor: accent.withValues(alpha: isDark ? 0.16 : 0.10),
+                side: BorderSide(color: accent.withValues(alpha: 0.45)),
                 visualDensity: VisualDensity.compact,
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 onPressed: () => _createAndSelectSet(model),
@@ -234,6 +237,7 @@ class _EnterState extends State<Enter> {
   Widget slidingItem(
     BuildContext context,
     TermWithHint data,
+    int index,
     Animation<double> animation,
     List<TermSet> sets,
   ) {
@@ -243,12 +247,11 @@ class _EnterState extends State<Enter> {
         Tween<Offset>(
           begin: const Offset(-1, 0),
           end: const Offset(0, 0),
-        ).chain(
-          CurveTween(curve: Curves.easeOut),
-        ),
+        ).chain(CurveTween(curve: Curves.easeOut)),
       ),
       child: TermInputCard(
         data,
+        index: index,
         onDelete: _deleteTerm,
         availableSets: sets,
         onCreateSet: () => _createAndSelectSet(model),
@@ -259,52 +262,116 @@ class _EnterState extends State<Enter> {
 
   @override
   Widget build(BuildContext context) {
+    final accent = ThemeColors.accentPurple(context);
+    final isDark = ThemeColors.isDark(context);
+
     return Consumer<TermListModel>(
       builder: (context, model, child) {
         _defaultSetIds.removeWhere(
           (id) => !model.sets.any((s) => s.id == id),
         );
         return Scaffold(
-          appBar: ThemedAppBar(
-            "Add New Vocabulary",
-            actionButton: IconButton(
-              icon: Icon(
-                Icons.check_rounded,
-                color: ThemeColors.onSurface(context),
-                size: 30,
-              ),
-              onPressed: _handleSubmit,
-            ),
-          ),
-          body: SingleChildScrollView(
-            controller: _listScrollController,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                _buildBatchSetBar(model),
-                AnimatedList(
-                  physics: const NeverScrollableScrollPhysics(),
-                  key: listKey,
-                  initialItemCount: _allTerms.length,
-                  itemBuilder: (context, index, animation) {
-                    return slidingItem(
-                      context,
-                      _allTerms[index],
-                      animation,
-                      model.sets,
-                    );
-                  },
-                  scrollDirection: Axis.vertical,
-                  shrinkWrap: true,
-                ),
-                const SizedBox(height: 20),
-                AddButton(onPressed: _createTerm, text: "New Term"),
-                const SizedBox(height: 20),
-              ],
-            ),
-          ),
           backgroundColor: ThemeColors.background(context),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              controller: _listScrollController,
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        "Add Terms",
+                        style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.4,
+                          color: ThemeColors.onSurface(context),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: _handleSubmit,
+                        style: TextButton.styleFrom(
+                          backgroundColor: accent,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        ),
+                        child: Text(
+                          _allTerms.isEmpty
+                              ? "Save"
+                              : "Save (${_allTerms.length})",
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  _buildBatchSetBar(model),
+                  AnimatedList(
+                    physics: const NeverScrollableScrollPhysics(),
+                    key: listKey,
+                    initialItemCount: _allTerms.length,
+                    itemBuilder: (context, index, animation) {
+                      return slidingItem(
+                        context,
+                        _allTerms[index],
+                        index,
+                        animation,
+                        model.sets,
+                      );
+                    },
+                    scrollDirection: Axis.vertical,
+                    shrinkWrap: true,
+                  ),
+                  const SizedBox(height: 12),
+                  InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: _createTerm,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      decoration: BoxDecoration(
+                        color: accent.withValues(alpha: isDark ? 0.14 : 0.08),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: accent.withValues(alpha: 0.45),
+                          width: 1,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.add_rounded, color: accent, size: 19),
+                          const SizedBox(width: 4),
+                          Text(
+                            "Add Another Term",
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: accent,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         );
       },
     );

@@ -111,7 +111,7 @@ class NotificationService {
 
       await _plugin.zonedSchedule(
         id: _baseNotificationId + weekday,
-        title: 'Time to practice vocabulary',
+        title: 'Time to practice!',
         body: 'Open Vocab Trainer to keep your review schedule on track.',
         scheduledDate: nextFire,
         notificationDetails: details,

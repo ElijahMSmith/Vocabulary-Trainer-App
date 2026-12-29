@@ -19,19 +19,18 @@ class DisplayCard extends StatefulWidget {
 }
 
 class _DisplayCardState extends State<DisplayCard> {
-  TextEditingController termController = TextEditingController();
-  TextEditingController defController = TextEditingController();
+  final TextEditingController termController = TextEditingController();
+  final TextEditingController defController = TextEditingController();
   int lastTermId = -1;
 
   Timer? updateDelay;
-  bool lastSaveSuccess = true;
 
   String getStatusText() {
     return widget._data == null
         ? "Nothing Selected"
         : (updateDelay != null && updateDelay!.isActive
             ? "Saving..."
-            : "Saved!");
+            : "Saved");
   }
 
   void resetTimer() {
@@ -40,9 +39,7 @@ class _DisplayCardState extends State<DisplayCard> {
     setState(() {
       updateDelay = Timer(const Duration(seconds: 1), () {
         if (!mounted) return;
-        setState(() {
-          updateDelay = null;
-        });
+        setState(() => updateDelay = null);
         widget.afterUpdate();
       });
     });
@@ -74,7 +71,7 @@ class _DisplayCardState extends State<DisplayCard> {
     super.dispose();
   }
 
-  Widget buildInputLine({
+  Widget _buildInputLine({
     required TextEditingController controller,
     required String label,
     required String language,
@@ -82,30 +79,11 @@ class _DisplayCardState extends State<DisplayCard> {
   }) {
     final onSurface = ThemeColors.onSurface(context);
     final blue = ThemeColors.accentBlue(context);
+    final border = ThemeColors.border(context, 0.14);
+
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          margin: const EdgeInsets.symmetric(vertical: 2.5),
-          child: TextField(
-            controller: controller,
-            decoration: InputDecoration(
-              enabledBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: ThemeColors.border(context, 0.45)),
-              ),
-              focusedBorder: UnderlineInputBorder(
-                borderSide: BorderSide(
-                  color: ThemeColors.accentPurple(context),
-                  width: 1.5,
-                ),
-              ),
-            ),
-            style: TextStyle(
-              color: onSurface,
-              fontWeight: FontWeight.w400,
-              fontSize: 24,
-            ),
-          ),
-        ),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -113,11 +91,12 @@ class _DisplayCardState extends State<DisplayCard> {
               label,
               style: TextStyle(
                 color: ThemeColors.muted(context),
-                fontSize: 16,
-                fontWeight: FontWeight.w300,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w500,
               ),
             ),
             InkWell(
+              borderRadius: BorderRadius.circular(6),
               onTap: language == "Not Selected"
                   ? null
                   : () {
@@ -126,17 +105,71 @@ class _DisplayCardState extends State<DisplayCard> {
                         onLanguageSelect: onChangeLanguage,
                       ).show(context);
                     },
-              child: Text(
-                language,
-                style: TextStyle(
-                  color: blue.withValues(
-                      alpha: language == "Not Selected" ? .4 : 1),
-                  fontWeight: FontWeight.w500,
-                  fontSize: 16,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      language,
+                      style: TextStyle(
+                        color: blue.withValues(
+                            alpha: language == "Not Selected" ? .4 : 1),
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
+                      ),
+                    ),
+                    if (language != "Not Selected")
+                      Icon(
+                        Icons.arrow_drop_down_rounded,
+                        size: 16,
+                        color: blue,
+                      ),
+                  ],
                 ),
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 3),
+        TextField(
+          controller: controller,
+          enabled: widget._data != null,
+          decoration: InputDecoration(
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 11,
+              vertical: 10,
+            ),
+            filled: true,
+            fillColor: ThemeColors.inputFill(context),
+            hintText: widget._data == null ? "Select a term above…" : null,
+            hintStyle: TextStyle(
+              color: ThemeColors.hint(context),
+              fontSize: 14.5,
+              fontStyle: FontStyle.italic,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: border),
+            ),
+            disabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: border),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(
+                color: ThemeColors.accentPurple(context),
+                width: 1.4,
+              ),
+            ),
+          ),
+          style: TextStyle(
+            color: onSurface,
+            fontWeight: FontWeight.w600,
+            fontSize: 18,
+          ),
         ),
       ],
     );
@@ -165,7 +198,7 @@ class _DisplayCardState extends State<DisplayCard> {
                   'Add to Set',
                   style: TextStyle(
                     fontSize: 20,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w600,
                     color: ThemeColors.onSurface(sheetContext),
                   ),
                 ),
@@ -186,7 +219,7 @@ class _DisplayCardState extends State<DisplayCard> {
                     'Create New Set...',
                     style: TextStyle(
                       color: accent,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   leading: Icon(Icons.add_rounded, color: accent),
@@ -217,69 +250,51 @@ class _DisplayCardState extends State<DisplayCard> {
       builder: (context, model, child) {
         final blue = ThemeColors.accentBlue(context);
         final accent = ThemeColors.accentPurple(context);
+        final isDark = ThemeColors.isDark(context);
         final assigned = model.sets
             .where((s) => data.setIds.contains(s.id))
             .toList();
         return Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.only(top: 10),
+          child: Wrap(
+            spacing: 6,
+            runSpacing: 6,
             children: [
-              Text(
-                'SETS',
-                style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.6,
-                  color: ThemeColors.muted(context),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final setItem in assigned)
-                    InputChip(
-                      label: Text(
-                        setItem.name,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: blue,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      deleteIconColor: blue,
-                      backgroundColor: blue.withValues(alpha: 0.14),
-                      side: BorderSide(
-                        color: blue.withValues(alpha: 0.4),
-                      ),
-                      visualDensity: VisualDensity.compact,
-                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      onDeleted: () async {
-                        final updated = Set<int>.from(data.setIds)
-                          ..remove(setItem.id);
-                        await model.updateTermSets(data, updated);
-                      },
+              for (final setItem in assigned)
+                InputChip(
+                  label: Text(
+                    setItem.name,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: blue,
+                      fontWeight: FontWeight.w500,
                     ),
-                  ActionChip(
-                    label: Text(
-                      '+ Add Set',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: accent,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    backgroundColor: accent.withValues(alpha: 0.12),
-                    side: BorderSide(
-                      color: accent.withValues(alpha: 0.45),
-                    ),
-                    visualDensity: VisualDensity.compact,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    onPressed: () => _showAddSetMenu(data, model),
                   ),
-                ],
+                  deleteIconColor: blue,
+                  backgroundColor: blue.withValues(alpha: isDark ? 0.16 : 0.10),
+                  side: BorderSide(color: blue.withValues(alpha: 0.4)),
+                  visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  onDeleted: () async {
+                    final updated = Set<int>.from(data.setIds)
+                      ..remove(setItem.id);
+                    await model.updateTermSets(data, updated);
+                  },
+                ),
+              ActionChip(
+                label: Text(
+                  '+ Add Set',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: accent,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                backgroundColor: accent.withValues(alpha: isDark ? 0.14 : 0.08),
+                side: BorderSide(color: accent.withValues(alpha: 0.45)),
+                visualDensity: VisualDensity.compact,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                onPressed: () => _showAddSetMenu(data, model),
               ),
             ],
           ),
@@ -290,58 +305,89 @@ class _DisplayCardState extends State<DisplayCard> {
 
   @override
   Widget build(BuildContext context) {
-    Term? data = widget._data;
-    final isDark = ThemeColors.isDark(context);
+    final data = widget._data;
+    final green = ThemeColors.accentGreen(context);
+    final isSaving = updateDelay != null && updateDelay!.isActive;
+    final statusColor = data == null
+        ? ThemeColors.hint(context)
+        : (isSaving ? ThemeColors.accentPurple(context) : green);
+
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: ThemeColors.border(context, 0.2),
-          width: isDark ? 1.0 : .5,
-          strokeAlign: BorderSide.strokeAlignCenter,
-        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: ThemeColors.border(context, 0.14)),
         color: ThemeColors.surface(context),
+        boxShadow: [
+          BoxShadow(
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+            color: ThemeColors.shadow(context, 0.04),
+          ),
+        ],
       ),
-      padding: const EdgeInsets.only(bottom: 10, left: 20, right: 20),
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          buildInputLine(
+          _buildInputLine(
             controller: termController,
             label: "Term",
             language: data?.term.language ?? "Not Selected",
             onChangeLanguage: (newLanguage) {
               if (data != null) {
-                setState(() {
-                  data.term.language = newLanguage;
-                });
+                setState(() => data.term.language = newLanguage);
                 resetTimer();
               }
             },
           ),
-          buildInputLine(
+          const SizedBox(height: 11),
+          _buildInputLine(
             controller: defController,
             label: "Definition",
             language: data?.definition.language ?? "Not Selected",
             onChangeLanguage: (newLanguage) {
               if (data != null) {
-                setState(() {
-                  data.definition.language = newLanguage;
-                });
+                setState(() => data.definition.language = newLanguage);
                 resetTimer();
               }
             },
           ),
           if (data != null) _buildSetRow(data),
-          const SizedBox(height: 15),
-          Text(
-            getStatusText(),
-            style: TextStyle(
-              color: ThemeColors.accentPurple(context).withValues(alpha: .65),
-              fontSize: 16,
-              fontWeight: FontWeight.w400,
-            ),
-            textAlign: TextAlign.start,
+          const SizedBox(height: 11),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      color: statusColor,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    getStatusText(),
+                    style: TextStyle(
+                      color: statusColor,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+              if (data != null)
+                Text(
+                  'Auto-saves as you type',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: ThemeColors.muted(context),
+                  ),
+                ),
+            ],
           ),
         ],
       ),

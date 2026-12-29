@@ -5,14 +5,10 @@ import 'package:vocab_trainer_app/misc/colors.dart';
 import 'package:vocab_trainer_app/misc/db_helper.dart';
 import 'package:vocab_trainer_app/models/term_list.dart';
 import 'package:vocab_trainer_app/models/term.dart';
-import 'package:vocab_trainer_app/widgets/miscellaneous/app_bar.dart';
 import 'package:vocab_trainer_app/widgets/overlays/confirmation_dialogue.dart';
 import 'package:vocab_trainer_app/widgets/search/display_card.dart';
 import 'package:vocab_trainer_app/widgets/search/search_bar.dart';
 import 'package:vocab_trainer_app/widgets/miscellaneous/toast.dart';
-
-import '../widgets/search/action_button.dart';
-import '../widgets/search/time_card.dart';
 
 const DB_UPDATE_DELAY_MS = 1000;
 
@@ -85,10 +81,10 @@ class _SearchState extends State<Search> {
     final accent = ThemeColors.accentPurple(context);
     final surface = ThemeColors.surface(context);
     final onSurface = ThemeColors.onSurface(context);
-    final border = ThemeColors.border(context, 0.2);
+    final border = ThemeColors.border(context, 0.16);
 
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.only(top: 10),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
@@ -112,6 +108,7 @@ class _SearchState extends State<Search> {
                   color: _selectedSetId == null ? accent : border,
                 ),
                 visualDensity: VisualDensity.compact,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 onSelected: (_) {
                   setState(() {
                     _selectedSetId = null;
@@ -142,6 +139,7 @@ class _SearchState extends State<Search> {
                     color: _selectedSetId == setItem.id ? accent : border,
                   ),
                   visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   onSelected: (_) {
                     setState(() {
                       _selectedSetId = setItem.id;
@@ -156,15 +154,85 @@ class _SearchState extends State<Search> {
     );
   }
 
+  Widget _statPill({
+    required String label,
+    required String value,
+    required String subtitle,
+    bool accentSub = false,
+  }) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+        decoration: BoxDecoration(
+          color: ThemeColors.surface(context),
+          borderRadius: BorderRadius.circular(13),
+          border: Border.all(color: ThemeColors.border(context, 0.14)),
+          boxShadow: [
+            BoxShadow(
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+              color: ThemeColors.shadow(context, 0.04),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.6,
+                color: ThemeColors.muted(context),
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              value.isEmpty ? "—" : value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: ThemeColors.onSurface(context),
+                height: 1.15,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: accentSub ? FontWeight.w600 : FontWeight.w400,
+                color: accentSub
+                    ? ThemeColors.accentPurple(context)
+                    : ThemeColors.muted(context),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    double screenWidth = MediaQuery.of(context).size.width;
-    double screenHeight = MediaQuery.of(context).size.width;
+    final purple = ThemeColors.accentPurple(context);
+    final red = ThemeColors.accentRed(context);
+    final isDark = ThemeColors.isDark(context);
 
-    String ageString = _currentTerm?.ageString ?? "";
-    String memoryStatusString =
+    final ageString = _currentTerm?.ageString ?? "";
+    final memoryStatusString =
         _currentTerm?.memoryStatusString ?? "Status: N/A";
-    String nextCheckString = _currentTerm?.nextCheckString ?? " N/A";
+    final nextCheckString = _currentTerm?.nextCheckString ?? " N/A";
+    final nextParts = nextCheckString.trim().split(' ');
+    final nextVal = nextParts.isNotEmpty ? nextParts.first : "N/A";
+    final nextSub = _currentTerm == null
+        ? "No term selected"
+        : "Step ${_currentTerm!.scheduleIndex}";
 
     return Consumer<TermListModel>(
       builder: (context, termModel, child) {
@@ -179,96 +247,146 @@ class _SearchState extends State<Search> {
                 .toList();
 
         return Scaffold(
-          appBar: ThemedAppBar("Edit Terms"),
-          body: SingleChildScrollView(
-            child: Center(
-              child: SizedBox(
-                width: screenWidth * .9,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: 25),
-                    TermSearchBar(
-                      filteredTerms,
-                      onSubmit: setTerm,
-                      key: _searchKey,
-                    ),
-                    _buildSetFilterRow(termModel),
-                    const SizedBox(height: 20),
-                    DisplayCard(
-                      _currentTerm,
-                      key: ObjectKey(_currentTerm),
-                      afterUpdate: updateTermInDB,
-                    ),
-                    const SizedBox(
-                      height: 10,
-                    ),
-                    Container(
-                      height: screenHeight * .35,
-                      margin: const EdgeInsets.symmetric(
-                        vertical: 10,
-                        horizontal: 0,
+          backgroundColor: ThemeColors.background(context),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(
+                        "Edit Terms",
+                        style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.4,
+                          color: ThemeColors.onSurface(context),
+                        ),
                       ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: TimeCard(
-                              "Existed for:",
-                              ageString,
-                              memoryStatusString,
-                              aspectRatio: 2,
+                      Text(
+                        "${termModel.terms.length} terms",
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: ThemeColors.muted(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  TermSearchBar(
+                    filteredTerms,
+                    onSubmit: setTerm,
+                    key: _searchKey,
+                  ),
+                  _buildSetFilterRow(termModel),
+                  const SizedBox(height: 14),
+                  DisplayCard(
+                    _currentTerm,
+                    key: ObjectKey(_currentTerm),
+                    afterUpdate: updateTermInDB,
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      _statPill(
+                        label: "EXISTED FOR",
+                        value: ageString,
+                        subtitle: memoryStatusString,
+                      ),
+                      const SizedBox(width: 9),
+                      _statPill(
+                        label: "NEXT PRACTICE",
+                        value: nextParts.length > 1
+                            ? "$nextVal ${nextParts.sublist(1).join(' ')}"
+                            : nextVal,
+                        subtitle: nextSub,
+                        accentSub: _currentTerm != null,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: _currentTerm == null
+                              ? null
+                              : () {
+                                  ConfirmationDialogue(
+                                    bodyText:
+                                        "This term will be reset for review after your first scheduled practice duration.",
+                                    friendly: true,
+                                    onConfirm: resetTermWait,
+                                  ).show(context);
+                                },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: purple,
+                            foregroundColor: Colors.white,
+                            disabledBackgroundColor:
+                                purple.withValues(alpha: 0.35),
+                            disabledForegroundColor:
+                                Colors.white.withValues(alpha: 0.7),
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(vertical: 13),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          SizedBox(
-                            width: screenWidth * .9 * (1.0 / 3),
-                            child: TimeCard(
-                              "Next Practice:",
-                              nextCheckString.split(' ')[0],
-                              nextCheckString.split(' ')[1],
-                              aspectRatio: 1,
+                          child: const Text(
+                            "Reset Schedule",
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(
-                      height: 20,
-                    ),
-                    SearchActionButton(
-                      text: "Reset Practice Schedule",
-                      disabled: _currentTerm == null,
-                      onPress: () {
-                        ConfirmationDialogue(
-                          bodyText:
-                              "This term will be reset for review after your first scheduled practice duration.",
-                          friendly: true,
-                          onConfirm: resetTermWait,
-                        ).show(context);
-                      },
-                      color: ThemeColors.accentPurple(context),
-                    ),
-                    const SizedBox(
-                      height: 20,
-                    ),
-                    SearchActionButton(
-                      text: "Delete This Term",
-                      disabled: _currentTerm == null,
-                      onPress: () {
-                        ConfirmationDialogue(
-                          friendly: false,
-                          onConfirm: deleteTerm,
-                        ).show(context);
-                      },
-                      color: ThemeColors.accentRed(context),
-                    ),
-                  ],
-                ),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: _currentTerm == null
+                              ? null
+                              : () {
+                                  ConfirmationDialogue(
+                                    friendly: false,
+                                    onConfirm: deleteTerm,
+                                  ).show(context);
+                                },
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor:
+                                red.withValues(alpha: isDark ? 0.14 : 0.09),
+                            foregroundColor: red,
+                            disabledForegroundColor: red.withValues(alpha: 0.4),
+                            side: BorderSide(
+                              color: red.withValues(
+                                  alpha: _currentTerm == null ? 0.2 : 0.42),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 13),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: const Text(
+                            "Delete Term",
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ),
-          backgroundColor: ThemeColors.background(context),
         );
       },
     );
