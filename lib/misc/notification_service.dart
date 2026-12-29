@@ -5,7 +5,10 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:vocab_trainer_app/misc/shared_preferences_helper.dart';
+import 'package:vocab_trainer_app/misc/util.dart';
 import 'package:vocab_trainer_app/models/notification_schedule.dart';
+import 'package:vocab_trainer_app/models/term.dart';
 
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
@@ -17,6 +20,8 @@ class NotificationService {
   static const String _channelDescription =
       'Scheduled daily reminders to practice vocabulary.';
   static const int _baseNotificationId = 100;
+  // Pre-schedule up to 30 upcoming days (safely under iOS's 64 pending limit).
+  static const int _daysAhead = 30;
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
@@ -79,13 +84,51 @@ class NotificationService {
     return false;
   }
 
-  Future<void> syncWeeklySchedule(Map<int, DayReminder> schedule) async {
+  /// Counts how many non-learned terms will be due on or before [targetDay].
+  static int countTermsDueOn(
+    List<Term> terms,
+    List<int> reviewIntervals,
+    DateTime targetDay,
+  ) {
+    if (reviewIntervals.isEmpty) return 0;
+    final targetStandard = standardizeTime(
+      DateTime(targetDay.year, targetDay.month, targetDay.day),
+    );
+    int count = 0;
+    for (final term in terms) {
+      if (term.scheduleIndex >= reviewIntervals.length) continue;
+      final waitDays = reviewIntervals[term.scheduleIndex];
+      final nextCheck = standardizeTime(
+        term.lastChecked.add(Duration(days: waitDays)),
+      );
+      if (!nextCheck.isAfter(targetStandard)) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  /// Cancels any previously scheduled reminders and schedules one-shot
+  /// notifications for the upcoming [_daysAhead] days ONLY on days where at
+  /// least one term is due, displaying the exact due count in the body.
+  Future<void> syncUpcomingReminders({
+    required List<Term> terms,
+    Map<int, DayReminder>? schedule,
+    List<int>? reviewIntervals,
+  }) async {
     if (!_isSupportedPlatform) return;
     await initialize();
 
-    for (int weekday = DateTime.monday; weekday <= DateTime.sunday; weekday++) {
-      await _plugin.cancel(id: _baseNotificationId + weekday);
+    final sp = SPHelper();
+    final activeSchedule = schedule ?? sp.notificationSchedule;
+    final intervals = reviewIntervals ?? sp.schedule;
+
+    // Clear all previously scheduled reminder IDs.
+    for (int offset = 0; offset < _daysAhead; offset++) {
+      await _plugin.cancel(id: _baseNotificationId + offset);
     }
+
+    if (!activeSchedule.values.any((r) => r.enabled)) return;
 
     const details = NotificationDetails(
       android: AndroidNotificationDetails(
@@ -98,46 +141,40 @@ class NotificationService {
       iOS: DarwinNotificationDetails(),
     );
 
-    for (final entry in schedule.entries) {
-      final weekday = entry.key;
-      final reminder = entry.value;
-      if (!reminder.enabled) continue;
+    final now = tz.TZDateTime.now(tz.local);
 
-      final nextFire = _nextInstanceOfWeekdayAndTime(
-        weekday,
+    for (int offset = 0; offset < _daysAhead; offset++) {
+      final day = tz.TZDateTime(
+        tz.local,
+        now.year,
+        now.month,
+        now.day + offset,
+      );
+      final reminder = activeSchedule[day.weekday];
+      if (reminder == null || !reminder.enabled) continue;
+
+      final fireTime = tz.TZDateTime(
+        tz.local,
+        day.year,
+        day.month,
+        day.day,
         reminder.hour,
         reminder.minute,
       );
+      if (!fireTime.isAfter(now)) continue;
 
+      final dueCount = countTermsDueOn(terms, intervals, day);
+      if (dueCount <= 0) continue;
+
+      final wordLabel = dueCount == 1 ? 'word' : 'words';
       await _plugin.zonedSchedule(
-        id: _baseNotificationId + weekday,
+        id: _baseNotificationId + offset,
         title: 'Time to practice!',
-        body: 'Open Vocab Trainer to keep your review schedule on track.',
-        scheduledDate: nextFire,
+        body: '$dueCount $wordLabel to review',
+        scheduledDate: fireTime,
         notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
       );
     }
-  }
-
-  tz.TZDateTime _nextInstanceOfWeekdayAndTime(
-    int weekday,
-    int hour,
-    int minute,
-  ) {
-    final now = tz.TZDateTime.now(tz.local);
-    var scheduled = tz.TZDateTime(
-      tz.local,
-      now.year,
-      now.month,
-      now.day,
-      hour,
-      minute,
-    );
-    while (scheduled.weekday != weekday || !scheduled.isAfter(now)) {
-      scheduled = scheduled.add(const Duration(days: 1));
-    }
-    return scheduled;
   }
 }

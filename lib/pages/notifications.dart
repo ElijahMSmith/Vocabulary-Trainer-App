@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import 'package:vocab_trainer_app/misc/colors.dart';
 import 'package:vocab_trainer_app/misc/notification_service.dart';
 import 'package:vocab_trainer_app/misc/shared_preferences_helper.dart';
 import 'package:vocab_trainer_app/models/notification_schedule.dart';
+import 'package:vocab_trainer_app/models/term_list.dart';
 import 'package:vocab_trainer_app/widgets/miscellaneous/toast.dart';
 
 class NotificationsPage extends StatefulWidget {
@@ -67,7 +69,13 @@ class _NotificationsPageState extends State<NotificationsPage> {
     if (anyEnabled) {
       await NotificationService().requestPermissions();
     }
-    await NotificationService().syncWeeklySchedule(_schedule);
+    if (!mounted) return;
+    final model = Provider.of<TermListModel>(context, listen: false);
+    await NotificationService().syncUpcomingReminders(
+      terms: model.terms,
+      schedule: _schedule,
+      reviewIntervals: _sp.schedule,
+    );
     if (!mounted) return;
     Toast.success('Saved notification schedule', context);
     Navigator.pop(context);

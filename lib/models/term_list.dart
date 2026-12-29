@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:vocab_trainer_app/misc/db_helper.dart';
+import 'package:vocab_trainer_app/misc/notification_service.dart';
 import 'package:vocab_trainer_app/models/language_tracker.dart';
 import 'package:vocab_trainer_app/models/term.dart';
 import 'package:vocab_trainer_app/models/term_set.dart';
@@ -12,6 +15,10 @@ class TermListModel with ChangeNotifier {
   bool _useDarkTheme = false;
 
   bool get useDarkTheme => _useDarkTheme;
+
+  void _resyncReminders() {
+    unawaited(NotificationService().syncUpcomingReminders(terms: terms));
+  }
 
   void setDarkTheme(bool enabled) {
     if (_useDarkTheme == enabled) return;
@@ -35,12 +42,14 @@ class TermListModel with ChangeNotifier {
       usageTracker.addTerm(term);
     }
     notifyListeners();
+    _resyncReminders();
   }
 
   void add(Term newTerm) {
     terms.add(newTerm);
     usageTracker.addTerm(newTerm);
     notifyListeners();
+    _resyncReminders();
   }
 
   void addAll(List<Term> newTerms) {
@@ -49,12 +58,14 @@ class TermListModel with ChangeNotifier {
       usageTracker.addTerm(term);
     }
     notifyListeners();
+    _resyncReminders();
   }
 
   void clear() {
     terms.clear();
     usageTracker.clear();
     notifyListeners();
+    _resyncReminders();
   }
 
   bool remove(Term aTerm) {
@@ -62,6 +73,7 @@ class TermListModel with ChangeNotifier {
     if (success) {
       usageTracker.removeTerm(aTerm);
       notifyListeners();
+      _resyncReminders();
     }
     return success;
   }
@@ -73,6 +85,7 @@ class TermListModel with ChangeNotifier {
     usageTracker.removeTerm(removed);
 
     notifyListeners();
+    _resyncReminders();
     return removed;
   }
 
@@ -81,6 +94,7 @@ class TermListModel with ChangeNotifier {
       if (terms[i].id == anUpdatedTerm.id) {
         terms[i] = anUpdatedTerm;
         rebuildLanguageTracker();
+        _resyncReminders();
         return;
       }
     }
@@ -99,6 +113,7 @@ class TermListModel with ChangeNotifier {
       term.scheduleIndex = 0;
     }
     notifyListeners();
+    _resyncReminders();
   }
 
   List<String> getNMostRecent(int n) {

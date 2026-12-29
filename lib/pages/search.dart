@@ -57,6 +57,8 @@ class _SearchState extends State<Search> {
       setState(() {
         _currentTerm!.scheduleIndex = 0;
       });
+      Provider.of<TermListModel>(context, listen: false)
+          .updateTerm(_currentTerm!);
     } else if (mounted) {
       Toast.error("Reset Failed", context);
     }

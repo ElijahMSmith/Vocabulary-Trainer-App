@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:vocab_trainer_app/misc/colors.dart';
 import 'package:vocab_trainer_app/misc/db_helper.dart';
+import 'package:vocab_trainer_app/misc/notification_service.dart';
 import 'package:vocab_trainer_app/misc/shared_preferences_helper.dart';
 import 'package:vocab_trainer_app/models/term_list.dart';
 import 'package:vocab_trainer_app/pages/manage_sets.dart';
@@ -30,6 +31,12 @@ class _SettingsState extends State<Settings> {
     final success = await sp.updateSchedule(updated);
     if (!mounted) return;
     if (success) {
+      final model = Provider.of<TermListModel>(context, listen: false);
+      await NotificationService().syncUpcomingReminders(
+        terms: model.terms,
+        reviewIntervals: updated,
+      );
+      if (!mounted) return;
       Toast.success('Updated Practice Schedule', context);
       setState(() {});
     } else {
