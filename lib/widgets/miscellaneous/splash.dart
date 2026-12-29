@@ -11,7 +11,7 @@ class SplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ThemeColors.accent.withValues(alpha: .8),
+      backgroundColor: ThemeColors.background(context),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 50),
@@ -19,9 +19,10 @@ class SplashScreen extends StatelessWidget {
             loadingState == AppState.LOADING
                 ? "Loading..."
                 : "Failed to load the required resources. If this issue persists, please let us know!",
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 32,
               fontWeight: FontWeight.bold,
+              color: ThemeColors.onSurface(context),
             ),
             textAlign: TextAlign.center,
           ),

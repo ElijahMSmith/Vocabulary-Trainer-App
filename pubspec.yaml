@@ -32,6 +32,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # Workaround for Xcode 27.3 + iOS 27.2.1 LLDB attach hang (flutter/flutter#198588)
+  config:
+    enable-lldb-debugging: false
 
   assets:
     - assets/loads/

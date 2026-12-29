@@ -35,15 +35,18 @@ class _FreePlaySetupPageState extends State<FreePlaySetupPage> {
 
   Widget _buildDirectionSegment(String label, PromptDirection value) {
     final selected = _direction == value;
+    final isDark = ThemeColors.isDark(context);
     return Expanded(
       child: GestureDetector(
         onTap: () => setState(() => _direction = value),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
-            color: selected ? ThemeColors.primary : Colors.transparent,
+            color: selected
+                ? ThemeColors.elevated(context)
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
-            boxShadow: selected
+            boxShadow: selected && !isDark
                 ? [
                     BoxShadow(
                       blurRadius: 3,
@@ -59,8 +62,8 @@ class _FreePlaySetupPageState extends State<FreePlaySetupPage> {
               fontSize: 13,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
               color: selected
-                  ? ThemeColors.secondary
-                  : ThemeColors.black.withValues(alpha: 0.65),
+                  ? ThemeColors.accentPurple(context)
+                  : ThemeColors.muted(context, 0.65),
             ),
           ),
         ),
@@ -90,10 +93,17 @@ class _FreePlaySetupPageState extends State<FreePlaySetupPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeColors.isDark(context);
+    final accent = ThemeColors.accentPurple(context);
+    final blue = ThemeColors.accentBlue(context);
+    final surface = ThemeColors.surface(context);
+    final onSurface = ThemeColors.onSurface(context);
+    final border = ThemeColors.border(context, 0.14);
+
     final inputBorder = OutlineInputBorder(
       borderSide: BorderSide(
-        color: ThemeColors.secondary.withValues(alpha: 0.6),
-        width: 0.8,
+        color: accent.withValues(alpha: 0.65),
+        width: 0.9,
       ),
       borderRadius: BorderRadius.circular(12),
     );
@@ -135,7 +145,7 @@ class _FreePlaySetupPageState extends State<FreePlaySetupPage> {
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 0.6,
-                          color: ThemeColors.black.withValues(alpha: 0.6),
+                          color: ThemeColors.muted(context, 0.6),
                         ),
                       ),
                       TextButton(
@@ -151,8 +161,8 @@ class _FreePlaySetupPageState extends State<FreePlaySetupPage> {
                         },
                         child: Text(
                           allSelected ? 'Clear All' : 'Select All',
-                          style: const TextStyle(
-                            color: ThemeColors.blue,
+                          style: TextStyle(
+                            color: blue,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -187,14 +197,11 @@ class _FreePlaySetupPageState extends State<FreePlaySetupPage> {
                             ),
                             decoration: BoxDecoration(
                               color: selected
-                                  ? ThemeColors.secondary
-                                      .withValues(alpha: 0.06)
-                                  : ThemeColors.primary,
+                                  ? accent.withValues(alpha: isDark ? 0.16 : 0.06)
+                                  : surface,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: selected
-                                    ? ThemeColors.secondary
-                                    : ThemeColors.black.withValues(alpha: 0.14),
+                                color: selected ? accent : border,
                                 width: selected ? 1.5 : 1,
                               ),
                             ),
@@ -205,9 +212,8 @@ class _FreePlaySetupPageState extends State<FreePlaySetupPage> {
                                       ? Icons.check_box_rounded
                                       : Icons.check_box_outline_blank_rounded,
                                   color: selected
-                                      ? ThemeColors.secondary
-                                      : ThemeColors.black
-                                          .withValues(alpha: 0.35),
+                                      ? accent
+                                      : ThemeColors.hint(context, 0.35),
                                   size: 24,
                                 ),
                                 const SizedBox(width: 12),
@@ -218,10 +224,10 @@ class _FreePlaySetupPageState extends State<FreePlaySetupPage> {
                                     children: [
                                       Text(
                                         setItem.name,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.w500,
-                                          color: ThemeColors.black,
+                                          color: onSurface,
                                         ),
                                       ),
                                       if (langs.isNotEmpty)
@@ -231,8 +237,7 @@ class _FreePlaySetupPageState extends State<FreePlaySetupPage> {
                                           overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
                                             fontSize: 12,
-                                            color: ThemeColors.black
-                                                .withValues(alpha: 0.55),
+                                            color: ThemeColors.muted(context),
                                           ),
                                         ),
                                     ],
@@ -245,9 +250,8 @@ class _FreePlaySetupPageState extends State<FreePlaySetupPage> {
                                     fontSize: 15,
                                     fontWeight: FontWeight.w600,
                                     color: selected
-                                        ? ThemeColors.secondary
-                                        : ThemeColors.black
-                                            .withValues(alpha: 0.5),
+                                        ? accent
+                                        : ThemeColors.muted(context, 0.5),
                                   ),
                                 ),
                               ],
@@ -265,7 +269,7 @@ class _FreePlaySetupPageState extends State<FreePlaySetupPage> {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 15,
-                          color: ThemeColors.black.withValues(alpha: 0.6),
+                          color: ThemeColors.muted(context, 0.6),
                         ),
                       ),
                     ),
@@ -275,11 +279,9 @@ class _FreePlaySetupPageState extends State<FreePlaySetupPage> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: ThemeColors.primary,
+                    color: surface,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: ThemeColors.black.withValues(alpha: 0.14),
-                    ),
+                    border: Border.all(color: border),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -291,28 +293,29 @@ class _FreePlaySetupPageState extends State<FreePlaySetupPage> {
                             'Selected pool',
                             style: TextStyle(
                               fontSize: 14,
-                              color: ThemeColors.black.withValues(alpha: 0.65),
+                              color: ThemeColors.muted(context, 0.65),
                             ),
                           ),
                           Text(
                             '$poolSize ${poolSize == 1 ? "term" : "terms"} available',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
-                              color: ThemeColors.secondary,
+                              color: accent,
                             ),
                           ),
                         ],
                       ),
-                      const Divider(height: 20),
+                      Divider(height: 20, color: border),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
+                          Text(
                             'How many terms?',
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w500,
+                              color: onSurface,
                             ),
                           ),
                           SizedBox(
@@ -325,13 +328,14 @@ class _FreePlaySetupPageState extends State<FreePlaySetupPage> {
                               onTapOutside: (_) =>
                                   FocusManager.instance.primaryFocus?.unfocus(),
                               textAlign: TextAlign.center,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
+                                color: onSurface,
                               ),
                               decoration: InputDecoration(
                                 filled: true,
-                                fillColor: ThemeColors.accent,
+                                fillColor: ThemeColors.inputFill(context),
                                 enabledBorder: inputBorder,
                                 focusedBorder: inputBorder,
                                 contentPadding: const EdgeInsets.all(4),
@@ -347,15 +351,18 @@ class _FreePlaySetupPageState extends State<FreePlaySetupPage> {
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 0.6,
-                          color: ThemeColors.black.withValues(alpha: 0.55),
+                          color: ThemeColors.muted(context),
                         ),
                       ),
                       const SizedBox(height: 6),
                       Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: ThemeColors.black.withValues(alpha: 0.08),
+                          color: isDark
+                              ? ThemeColors.darkInput
+                              : ThemeColors.black.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(11),
+                          border: isDark ? Border.all(color: border) : null,
                         ),
                         child: Row(
                           children: [
@@ -378,13 +385,13 @@ class _FreePlaySetupPageState extends State<FreePlaySetupPage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
+                          Text(
                             'Affects review schedule',
-                            style: TextStyle(fontSize: 14),
+                            style: TextStyle(fontSize: 14, color: onSurface),
                           ),
                           Switch(
                             value: _affectSchedule,
-                            activeThumbColor: ThemeColors.secondary,
+                            activeThumbColor: accent,
                             onChanged: (val) =>
                                 setState(() => _affectSchedule = val),
                           ),
@@ -398,7 +405,7 @@ class _FreePlaySetupPageState extends State<FreePlaySetupPage> {
                   onPressed:
                       poolSize == 0 ? null : () => _startSession(pool),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: ThemeColors.blue,
+                    backgroundColor: blue,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(

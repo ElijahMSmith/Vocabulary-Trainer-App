@@ -7,29 +7,37 @@ class ReviewBubble extends StatelessWidget {
   final int termCount;
   final VoidCallback onPress;
 
-  const ReviewBubble(
-      {super.key, required this.termCount, required this.onPress});
+  const ReviewBubble({
+    super.key,
+    required this.termCount,
+    required this.onPress,
+  });
 
-  Widget buildReviewButton() {
+  Widget buildReviewButton(BuildContext context) {
+    final isDark = ThemeColors.isDark(context);
     return TextButton.icon(
-      style: ButtonStyle(
-        padding: WidgetStateProperty.all(const EdgeInsets.all(12)),
-        backgroundColor: WidgetStateProperty.all(ThemeColors.primary),
-        shape: WidgetStateProperty.all<RoundedRectangleBorder>(
-          RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(30),
-          ),
+      style: TextButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        backgroundColor: isDark ? ThemeColors.darkSurface : ThemeColors.primary,
+        minimumSize: Size.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(30),
         ),
       ),
       onPressed: onPress,
-      icon: const Icon(Icons.arrow_circle_right_outlined,
-          size: 20, color: ThemeColors.secondary),
-      label: const Text(
+      icon: Icon(
+        Icons.arrow_circle_right_outlined,
+        size: 18,
+        color: ThemeColors.accentPurple(context),
+      ),
+      label: Text(
         "Practice",
         style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w400,
-            color: ThemeColors.black),
+          fontSize: 15,
+          fontWeight: FontWeight.w500,
+          color: ThemeColors.onSurface(context),
+        ),
       ),
     );
   }
@@ -39,67 +47,63 @@ class ReviewBubble extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: ThemeColors.secondary,
-        borderRadius: const BorderRadius.all(Radius.circular(30)),
+        borderRadius: const BorderRadius.all(Radius.circular(24)),
         boxShadow: [
           BoxShadow(
             blurRadius: 4,
-            offset: const Offset(0, 4),
-            color: Colors.black.withValues(alpha: .2),
+            offset: const Offset(0, 3),
+            color: Colors.black.withValues(alpha: .18),
           ),
         ],
       ),
-      padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 30),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 22),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(
-            termCount > 0
-                ? "Review $termCount ${makePluralIfNeeded("Term", termCount)}!"
-                : "No Pending Terms!",
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w500,
-              color: Colors.white,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  termCount > 0
+                      ? "Review $termCount ${makePluralIfNeeded("Term", termCount)}!"
+                      : "No Pending Terms!",
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  termCount > 0 ? "You got this." : "Nice work.",
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w300,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                termCount > 0
+                    ? buildReviewButton(context)
+                    : const Text(
+                        "See You Tomorrow!",
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white,
+                        ),
+                      ),
+              ],
             ),
           ),
-          const SizedBox(height: 5),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              SizedBox(
-                height: 100,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      termCount > 0 ? "You got this." : "Nice work.",
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w300,
-                        color: Colors.white,
-                      ),
-                    ),
-                    termCount > 0
-                        ? buildReviewButton()
-                        : const Text(
-                            "See You Tomorrow!",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w400,
-                              color: Colors.white,
-                            ),
-                          ),
-                  ],
-                ),
-              ),
-              SvgPicture.asset(
-                "assets/icons/brain.svg",
-                width: 100,
-                height: 100,
-              )
-            ],
+          const SizedBox(width: 12),
+          SvgPicture.asset(
+            "assets/icons/brain.svg",
+            width: 78,
+            height: 78,
           ),
         ],
       ),

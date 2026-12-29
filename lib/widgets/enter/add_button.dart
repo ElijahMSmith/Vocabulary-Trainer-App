@@ -14,7 +14,7 @@ class AddButton extends StatelessWidget {
       style: ButtonStyle(
         padding: WidgetStateProperty.all(
             const EdgeInsets.symmetric(vertical: 10, horizontal: 40)),
-        backgroundColor: WidgetStateProperty.all(ThemeColors.secondary),
+        backgroundColor: WidgetStateProperty.all(ThemeColors.accentPurple(context)),
         shape: WidgetStateProperty.all<RoundedRectangleBorder>(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(5),

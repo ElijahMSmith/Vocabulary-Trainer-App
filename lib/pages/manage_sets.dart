@@ -62,6 +62,12 @@ class ManageSetsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = ThemeColors.accentPurple(context);
+    final surface = ThemeColors.surface(context);
+    final fg = ThemeColors.onSurface(context);
+    final muted = ThemeColors.muted(context);
+    final border = ThemeColors.border(context);
+
     return Consumer<TermListModel>(
       builder: (context, model, child) {
         return Scaffold(
@@ -69,136 +75,131 @@ class ManageSetsPage extends StatelessWidget {
           appBar: ThemedAppBar(
             'Manage Sets',
             actionButton: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.add_rounded,
-                color: ThemeColors.secondary,
+                color: accent,
                 size: 30,
               ),
               onPressed: () => _createSet(context, model),
             ),
           ),
-          body: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (model.sets.isEmpty)
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        'No sets yet.\nCreate one to group and mix words in Free Play.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: ThemeColors.black.withValues(alpha: 0.55),
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (model.sets.isEmpty)
+                    Expanded(
+                      child: Center(
+                        child: Text(
+                          'No sets yet.\nCreate one to group and mix words in Free Play.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 16, color: muted),
                         ),
                       ),
-                    ),
-                  )
-                else
-                  Expanded(
-                    child: ListView.separated(
-                      itemCount: model.sets.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 10),
-                      itemBuilder: (context, index) {
-                        final setItem = model.sets[index];
-                        final count = model.getTermCountForSet(setItem.id);
-                        final due = model.getDueCountForSet(setItem.id);
-                        final langCount =
-                            model.getLanguagesForSet(setItem.id).length;
-                        final termWord = count == 1 ? 'term' : 'terms';
-                        final langWord =
-                            langCount == 1 ? 'language' : 'languages';
+                    )
+                  else ...[
+                    Expanded(
+                      child: ListView.separated(
+                        itemCount: model.sets.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 10),
+                        itemBuilder: (context, index) {
+                          final setItem = model.sets[index];
+                          final count = model.getTermCountForSet(setItem.id);
+                          final due = model.getDueCountForSet(setItem.id);
+                          final langCount =
+                              model.getLanguagesForSet(setItem.id).length;
+                          final termWord = count == 1 ? 'term' : 'terms';
+                          final langWord =
+                              langCount == 1 ? 'language' : 'languages';
 
-                        return Container(
-                          decoration: BoxDecoration(
-                            color: ThemeColors.primary,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: ThemeColors.black.withValues(alpha: 0.16),
+                          return Container(
+                            decoration: BoxDecoration(
+                              color: surface,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: border),
                             ),
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 14,
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      setItem.name,
-                                      style: const TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w500,
-                                        color: ThemeColors.black,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 14,
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        setItem.name,
+                                        style: TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w500,
+                                          color: fg,
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      '$count $termWord · $due due'
-                                      '${langCount > 0 ? ' · $langCount $langWord' : ''}',
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        color: ThemeColors.black
-                                            .withValues(alpha: 0.55),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        '$count $termWord · $due due'
+                                        '${langCount > 0 ? ' · $langCount $langWord' : ''}',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          color: muted,
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              IconButton(
-                                icon: Icon(
-                                  Icons.edit_outlined,
-                                  color:
-                                      ThemeColors.black.withValues(alpha: 0.6),
+                                IconButton(
+                                  icon: Icon(
+                                    Icons.edit_outlined,
+                                    color: muted,
+                                  ),
+                                  onPressed: () =>
+                                      _renameSet(context, model, setItem),
                                 ),
-                                onPressed: () =>
-                                    _renameSet(context, model, setItem),
-                              ),
-                              IconButton(
-                                icon: const Icon(
-                                  Icons.delete_outline,
-                                  color: ThemeColors.red,
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.delete_outline,
+                                    color: ThemeColors.red,
+                                  ),
+                                  onPressed: () =>
+                                      _confirmDeleteSet(context, model, setItem),
                                 ),
-                                onPressed: () =>
-                                    _confirmDeleteSet(context, model, setItem),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Deleting a set removes the tag only — your terms stay safely saved in your library.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 13, color: muted),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: accent,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(50),
+                      ),
+                    ),
+                    onPressed: () => _createSet(context, model),
+                    icon: const Icon(Icons.add_rounded),
+                    label: const Text(
+                      'Create New Set',
+                      style:
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
                     ),
                   ),
-                const SizedBox(height: 12),
-                Text(
-                  'Deleting a set removes the tag only — your terms stay safely saved in your library.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: ThemeColors.black.withValues(alpha: 0.55),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: ThemeColors.secondary,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(50),
-                    ),
-                  ),
-                  onPressed: () => _createSet(context, model),
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text(
-                    'Create New Set',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );

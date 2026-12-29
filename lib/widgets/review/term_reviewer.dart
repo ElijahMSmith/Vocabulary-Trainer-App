@@ -88,7 +88,13 @@ class _TermReviewerState extends State<TermReviewer> {
   @override
   Widget build(BuildContext context) {
     final isFreePlay = widget.mode == ReviewMode.freePlay;
-    final modeColor = isFreePlay ? ThemeColors.blue : ThemeColors.secondary;
+    final onSurface = ThemeColors.onSurface(context);
+    final muted = ThemeColors.muted(context);
+    final blue = ThemeColors.accentBlue(context);
+    final green = ThemeColors.accentGreen(context);
+    final red = ThemeColors.accentRed(context);
+    final modeColor =
+        isFreePlay ? blue : ThemeColors.accentPurple(context);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
@@ -130,18 +136,18 @@ class _TermReviewerState extends State<TermReviewer> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: ThemeColors.blue.withValues(alpha: 0.1),
+                          color: blue.withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(999),
                           border: Border.all(
-                            color: ThemeColors.blue.withValues(alpha: 0.35),
+                            color: blue.withValues(alpha: 0.4),
                           ),
                         ),
                         child: Text(
                           name,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
-                            color: ThemeColors.blue,
+                            color: blue,
                           ),
                         ),
                       ),
@@ -164,13 +170,15 @@ class _TermReviewerState extends State<TermReviewer> {
                   decoration: BoxDecoration(
                     color: modeColor,
                     borderRadius: BorderRadius.circular(18),
-                    boxShadow: [
-                      BoxShadow(
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                        color: modeColor.withValues(alpha: 0.25),
-                      ),
-                    ],
+                    boxShadow: ThemeColors.isDark(context)
+                        ? null
+                        : [
+                            BoxShadow(
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                              color: modeColor.withValues(alpha: 0.25),
+                            ),
+                          ],
                   ),
                   padding: const EdgeInsets.all(14),
                   child: SvgPicture.asset(
@@ -189,8 +197,8 @@ class _TermReviewerState extends State<TermReviewer> {
                   children: [
                     Text(
                       _promptItem.item,
-                      style: const TextStyle(
-                        color: ThemeColors.black,
+                      style: TextStyle(
+                        color: onSurface,
                         fontWeight: FontWeight.w500,
                         fontSize: 34,
                         height: 1.15,
@@ -200,7 +208,7 @@ class _TermReviewerState extends State<TermReviewer> {
                     Text(
                       _promptItem.language,
                       style: TextStyle(
-                        color: ThemeColors.black.withValues(alpha: 0.65),
+                        color: muted,
                         fontWeight: FontWeight.w300,
                         fontSize: 18,
                       ),
@@ -224,12 +232,15 @@ class _TermReviewerState extends State<TermReviewer> {
             decoration: InputDecoration(
               hintText: 'Type your answer...',
               hintStyle: TextStyle(
-                color: ThemeColors.black.withValues(alpha: .4),
+                color: ThemeColors.hint(context),
                 fontSize: 18,
                 fontStyle: FontStyle.italic,
               ),
-              border: const UnderlineInputBorder(
-                borderSide: BorderSide(color: ThemeColors.black, width: 1.5),
+              enabledBorder: UnderlineInputBorder(
+                borderSide: BorderSide(
+                  color: ThemeColors.border(context, 0.45),
+                  width: 1.5,
+                ),
               ),
               focusedBorder: UnderlineInputBorder(
                 borderSide: BorderSide(color: modeColor, width: 2),
@@ -238,13 +249,13 @@ class _TermReviewerState extends State<TermReviewer> {
                 onPressed: _submitted ? null : _checkAnswer,
                 icon: Icon(
                   Icons.arrow_forward_rounded,
-                  color: ThemeColors.black.withValues(alpha: .6),
+                  color: muted,
                   size: 26,
                 ),
               ),
             ),
-            style: const TextStyle(
-              color: ThemeColors.black,
+            style: TextStyle(
+              color: onSurface,
               fontWeight: FontWeight.w500,
               fontSize: 22,
             ),
@@ -258,7 +269,7 @@ class _TermReviewerState extends State<TermReviewer> {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w300,
-                  color: ThemeColors.black.withValues(alpha: 0.7),
+                  color: muted,
                 ),
               ),
               if (!_submitted)
@@ -266,7 +277,7 @@ class _TermReviewerState extends State<TermReviewer> {
                   'Use any keyboard',
                   style: TextStyle(
                     fontSize: 12,
-                    color: ThemeColors.black.withValues(alpha: 0.45),
+                    color: ThemeColors.hint(context, 0.45),
                   ),
                 ),
             ],
@@ -283,14 +294,14 @@ class _TermReviewerState extends State<TermReviewer> {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
-                      color: ThemeColors.black.withValues(alpha: 0.55),
+                      color: muted,
                     ),
                   ),
                 ),
                 ElevatedButton(
                   onPressed: _checkAnswer,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: ThemeColors.blue,
+                    backgroundColor: blue,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 24,
@@ -311,12 +322,11 @@ class _TermReviewerState extends State<TermReviewer> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: (_isCorrect ? ThemeColors.green : ThemeColors.red)
-                    .withValues(alpha: 0.08),
+                color: (_isCorrect ? green : red)
+                    .withValues(alpha: ThemeColors.isDark(context) ? 0.14 : 0.08),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: (_isCorrect ? ThemeColors.green : ThemeColors.red)
-                      .withValues(alpha: 0.45),
+                  color: (_isCorrect ? green : red).withValues(alpha: 0.55),
                   width: 1.4,
                 ),
               ),
@@ -331,35 +341,35 @@ class _TermReviewerState extends State<TermReviewer> {
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.5,
-                      color: _isCorrect ? ThemeColors.green : ThemeColors.red,
+                      color: _isCorrect ? green : red,
                     ),
                   ),
                   const SizedBox(height: 8),
                   if (_isCorrect)
                     Text(
                       _answerItem.item,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w600,
-                        color: ThemeColors.black,
+                        color: onSurface,
                       ),
                     )
                   else ...[
                     Text(
                       'You typed: $_typedAnswer',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w400,
-                        color: ThemeColors.black,
+                        color: onSurface,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'Correct: ${_answerItem.item}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w600,
-                        color: ThemeColors.red,
+                        color: red,
                       ),
                     ),
                   ],
@@ -368,7 +378,7 @@ class _TermReviewerState extends State<TermReviewer> {
                     _nextSchedulePreview(correct: _isCorrect),
                     style: TextStyle(
                       fontSize: 12.5,
-                      color: ThemeColors.black.withValues(alpha: 0.6),
+                      color: muted,
                     ),
                   ),
                 ],
@@ -385,11 +395,11 @@ class _TermReviewerState extends State<TermReviewer> {
                         wasOverridden: true,
                       ),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: ThemeColors.black,
-                        backgroundColor: ThemeColors.primary,
+                        foregroundColor: onSurface,
+                        backgroundColor: ThemeColors.elevated(context),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         side: BorderSide(
-                          color: ThemeColors.black.withValues(alpha: 0.2),
+                          color: ThemeColors.border(context, 0.2),
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(50),
@@ -413,7 +423,7 @@ class _TermReviewerState extends State<TermReviewer> {
                       wasOverridden: false,
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: ThemeColors.blue,
+                      backgroundColor: blue,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(

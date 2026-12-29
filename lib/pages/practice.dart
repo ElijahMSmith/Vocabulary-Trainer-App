@@ -50,182 +50,190 @@ class _PracticeState extends State<Practice> {
 
   @override
   Widget build(BuildContext context) {
-    double screenWidth = MediaQuery.of(context).size.width;
+    final fg = ThemeColors.onSurface(context);
+    final muted = ThemeColors.muted(context);
+    final surface = ThemeColors.surface(context);
+    final border = ThemeColors.border(context, 0.14);
+
     return Consumer<TermListModel>(
       builder: (context, termModel, child) {
         final reviewableTerms = getReviewableTerms(termModel.terms);
+        final previewSets = termModel.sets.take(4).toList();
 
         return Scaffold(
           appBar: ThemedAppBar("Vocab Trainer"),
-          body: SingleChildScrollView(
-            child: Center(
-              child: SizedBox(
-                width: screenWidth * .85,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+          body: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  "What is",
+                  style: TextStyle(
+                    fontSize: 30,
+                    fontWeight: FontWeight.w400,
+                    height: 1.05,
+                    color: fg,
+                  ),
+                ),
+                Text(
+                  "Today's Goal?",
+                  style: TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.w600,
+                    height: 1.08,
+                    color: fg,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                ReviewBubble(
+                  termCount: reviewableTerms.length,
+                  onPress: () => startReviewing(reviewableTerms),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  "Free Play",
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: fg,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ModeButton(
+                  iconData: Icons.shuffle_rounded,
+                  bkgIconColor: ThemeColors.blue,
+                  name: "Free Play",
+                  tag: "Mix one or more sets",
+                  onPress: openFreePlay,
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const SizedBox(height: 25),
-                    const Text(
-                      "What is",
+                    Text(
+                      "Your Sets",
                       style: TextStyle(
-                        fontSize: 44,
-                        fontWeight: FontWeight.w400,
-                        height: 1.05,
-                      ),
-                    ),
-                    const Text(
-                      "Today's Goal?",
-                      style: TextStyle(
-                        fontSize: 44,
+                        fontSize: 15,
                         fontWeight: FontWeight.w600,
-                        height: 1.08,
+                        color: fg,
                       ),
                     ),
-                    const SizedBox(height: 22),
-                    ReviewBubble(
-                      termCount: reviewableTerms.length,
-                      onPress: () => startReviewing(reviewableTerms),
-                    ),
-                    const SizedBox(height: 24),
-                    const Text(
-                      "Free Play",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        minimumSize: Size.zero,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      onPressed: openManageSets,
+                      child: Text(
+                        termModel.sets.length > 4
+                            ? "See All (${termModel.sets.length})"
+                            : "Manage",
+                        style: const TextStyle(
+                          color: ThemeColors.blue,
+                          fontWeight: FontWeight.w500,
+                          fontSize: 13.5,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    ModeButton(
-                      iconData: Icons.shuffle_rounded,
-                      bkgIconColor: ThemeColors.blue,
-                      name: "Free Play",
-                      tag: "Mix one or more sets",
-                      onPress: openFreePlay,
+                  ],
+                ),
+                const SizedBox(height: 6),
+                if (previewSets.isEmpty)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 14,
                     ),
-                    const SizedBox(height: 24),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          "Your Sets",
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: openManageSets,
-                          child: const Text(
-                            "Manage",
-                            style: TextStyle(
-                              color: ThemeColors.blue,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ],
+                    decoration: BoxDecoration(
+                      color: surface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: border),
                     ),
-                    if (termModel.sets.isEmpty)
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: ThemeColors.primary,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: ThemeColors.black.withValues(alpha: 0.14),
+                    child: Text(
+                      "No sets yet — tap Manage or add tags when entering words.",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 13, color: muted),
+                    ),
+                  )
+                else
+                  GridView.builder(
+                    physics: const NeverScrollableScrollPhysics(),
+                    shrinkWrap: true,
+                    itemCount: previewSets.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 8,
+                      mainAxisSpacing: 8,
+                      childAspectRatio: 2.55,
+                    ),
+                    itemBuilder: (context, index) {
+                      final setItem = previewSets[index];
+                      final count = termModel.getTermCountForSet(setItem.id);
+                      final due = termModel.getDueCountForSet(setItem.id);
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: openFreePlay,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
                           ),
-                        ),
-                        child: Text(
-                          "No sets yet — tap Manage or add tags when entering new words.",
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            color: ThemeColors.black.withValues(alpha: 0.55),
+                          decoration: BoxDecoration(
+                            color: surface,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: border),
                           ),
-                        ),
-                      )
-                    else
-                      GridView.builder(
-                        physics: const NeverScrollableScrollPhysics(),
-                        shrinkWrap: true,
-                        itemCount: termModel.sets.length,
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 10,
-                          mainAxisSpacing: 10,
-                          childAspectRatio: 2.2,
-                        ),
-                        itemBuilder: (context, index) {
-                          final setItem = termModel.sets[index];
-                          final count =
-                              termModel.getTermCountForSet(setItem.id);
-                          final due = termModel.getDueCountForSet(setItem.id);
-                          return InkWell(
-                            borderRadius: BorderRadius.circular(14),
-                            onTap: openFreePlay,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 10,
-                              ),
-                              decoration: BoxDecoration(
-                                color: ThemeColors.primary,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color:
-                                      ThemeColors.black.withValues(alpha: 0.14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                setItem.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: fg,
                                 ),
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.center,
+                              const SizedBox(height: 2),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    setItem.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600,
-                                      color: ThemeColors.black,
+                                    '$count ${count == 1 ? "term" : "terms"}',
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      color: muted,
                                     ),
                                   ),
-                                  const SizedBox(height: 3),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        '$count ${count == 1 ? "term" : "terms"}',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: ThemeColors.black
-                                              .withValues(alpha: 0.55),
-                                        ),
-                                      ),
-                                      Text(
-                                        '$due due',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
-                                          color: due > 0
-                                              ? ThemeColors.secondary
-                                              : ThemeColors.green,
-                                        ),
-                                      ),
-                                    ],
+                                  Text(
+                                    '$due due',
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: due > 0
+                                          ? ThemeColors.accentPurple(context)
+                                          : ThemeColors.green,
+                                    ),
                                   ),
                                 ],
                               ),
-                            ),
-                          );
-                        },
-                      ),
-                    const SizedBox(height: 25),
-                  ],
-                ),
-              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+              ],
             ),
           ),
           backgroundColor: ThemeColors.background(context),

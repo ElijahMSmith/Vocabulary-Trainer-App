@@ -54,15 +54,18 @@ class _ReadyCheckState extends State<ReadyCheck> {
 
   Widget _buildDirectionSegment(String label, PromptDirection value) {
     final selected = _direction == value;
+    final isDark = ThemeColors.isDark(context);
     return Expanded(
       child: GestureDetector(
         onTap: () => setState(() => _direction = value),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
-            color: selected ? ThemeColors.primary : Colors.transparent,
+            color: selected
+                ? ThemeColors.elevated(context)
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
-            boxShadow: selected
+            boxShadow: selected && !isDark
                 ? [
                     BoxShadow(
                       blurRadius: 3,
@@ -78,8 +81,8 @@ class _ReadyCheckState extends State<ReadyCheck> {
               fontSize: 13,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
               color: selected
-                  ? ThemeColors.secondary
-                  : ThemeColors.black.withValues(alpha: 0.65),
+                  ? ThemeColors.accentPurple(context)
+                  : ThemeColors.muted(context, 0.65),
             ),
           ),
         ),
@@ -89,10 +92,17 @@ class _ReadyCheckState extends State<ReadyCheck> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeColors.isDark(context);
+    final accent = ThemeColors.accentPurple(context);
+    final blue = ThemeColors.accentBlue(context);
+    final surface = ThemeColors.surface(context);
+    final onSurface = ThemeColors.onSurface(context);
+    final border = ThemeColors.border(context, 0.14);
+
     final inputBorder = OutlineInputBorder(
       borderSide: BorderSide(
-        color: ThemeColors.secondary.withValues(alpha: .7),
-        width: 0.8,
+        color: accent.withValues(alpha: .7),
+        width: 0.9,
         strokeAlign: BorderSide.strokeAlignCenter,
       ),
       borderRadius: const BorderRadius.all(Radius.circular(12)),
@@ -123,10 +133,11 @@ class _ReadyCheckState extends State<ReadyCheck> {
             children: [
               Text(
                 "You have $availableCount\n${makePluralIfNeeded("term", availableCount)} to review.",
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 36,
                   fontWeight: FontWeight.w600,
                   height: 1.12,
+                  color: onSurface,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -136,7 +147,7 @@ class _ReadyCheckState extends State<ReadyCheck> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
-                  color: ThemeColors.black.withValues(alpha: 0.55),
+                  color: ThemeColors.muted(context),
                 ),
               ),
               if (setsWithDue.isNotEmpty) ...[
@@ -144,11 +155,9 @@ class _ReadyCheckState extends State<ReadyCheck> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: ThemeColors.primary,
+                    color: surface,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: ThemeColors.black.withValues(alpha: 0.14),
-                    ),
+                    border: Border.all(color: border),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -159,7 +168,7 @@ class _ReadyCheckState extends State<ReadyCheck> {
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 0.6,
-                          color: ThemeColors.black.withValues(alpha: 0.55),
+                          color: ThemeColors.muted(context),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -175,17 +184,17 @@ class _ReadyCheckState extends State<ReadyCheck> {
                                 fontWeight: FontWeight.w500,
                                 color: _selectedSetIds.isEmpty
                                     ? Colors.white
-                                    : ThemeColors.black,
+                                    : onSurface,
                               ),
                             ),
                             selected: _selectedSetIds.isEmpty,
                             showCheckmark: false,
-                            selectedColor: ThemeColors.secondary,
-                            backgroundColor: ThemeColors.primary,
+                            selectedColor: accent,
+                            backgroundColor: ThemeColors.elevated(context),
                             side: BorderSide(
                               color: _selectedSetIds.isEmpty
-                                  ? ThemeColors.secondary
-                                  : ThemeColors.black.withValues(alpha: 0.2),
+                                  ? accent
+                                  : ThemeColors.border(context, 0.2),
                             ),
                             onSelected: (_) {
                               setState(() {
@@ -203,17 +212,17 @@ class _ReadyCheckState extends State<ReadyCheck> {
                                   fontWeight: FontWeight.w500,
                                   color: _selectedSetIds.contains(entry.set.id)
                                       ? Colors.white
-                                      : ThemeColors.black,
+                                      : onSurface,
                                 ),
                               ),
                               selected: _selectedSetIds.contains(entry.set.id),
                               showCheckmark: false,
-                              selectedColor: ThemeColors.secondary,
-                              backgroundColor: ThemeColors.primary,
+                              selectedColor: accent,
+                              backgroundColor: ThemeColors.elevated(context),
                               side: BorderSide(
                                 color: _selectedSetIds.contains(entry.set.id)
-                                    ? ThemeColors.secondary
-                                    : ThemeColors.black.withValues(alpha: 0.2),
+                                    ? accent
+                                    : ThemeColors.border(context, 0.2),
                               ),
                               onSelected: (selected) {
                                 setState(() {
@@ -236,11 +245,12 @@ class _ReadyCheckState extends State<ReadyCheck> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
+                  Text(
                     "I want to review",
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w500,
+                      color: onSurface,
                     ),
                   ),
                   Padding(
@@ -253,16 +263,16 @@ class _ReadyCheckState extends State<ReadyCheck> {
                         keyboardType: TextInputType.number,
                         onTapOutside: (_) =>
                             FocusManager.instance.primaryFocus?.unfocus(),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w500,
                           fontSize: 18,
-                          color: ThemeColors.black,
+                          color: onSurface,
                         ),
                         textAlign: TextAlign.center,
                         textAlignVertical: TextAlignVertical.center,
                         decoration: InputDecoration(
                           filled: true,
-                          fillColor: ThemeColors.primary,
+                          fillColor: ThemeColors.inputFill(context),
                           enabledBorder: inputBorder,
                           focusedBorder: inputBorder,
                           contentPadding: const EdgeInsets.all(5),
@@ -270,11 +280,12 @@ class _ReadyCheckState extends State<ReadyCheck> {
                       ),
                     ),
                   ),
-                  const Text(
+                  Text(
                     "term(s)",
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w500,
+                      color: onSurface,
                     ),
                   ),
                 ],
@@ -287,15 +298,18 @@ class _ReadyCheckState extends State<ReadyCheck> {
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.6,
-                  color: ThemeColors.black.withValues(alpha: 0.55),
+                  color: ThemeColors.muted(context),
                 ),
               ),
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: ThemeColors.black.withValues(alpha: 0.08),
+                  color: isDark
+                      ? ThemeColors.darkInput
+                      : ThemeColors.black.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(11),
+                  border: isDark ? Border.all(color: border) : null,
                 ),
                 child: Row(
                   children: [
@@ -327,7 +341,7 @@ class _ReadyCheckState extends State<ReadyCheck> {
                           );
                         },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: ThemeColors.blue,
+                    backgroundColor: blue,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(50),

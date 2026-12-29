@@ -134,16 +134,22 @@ class _EnterState extends State<Enter> {
   }
 
   Widget _buildBatchSetBar(TermListModel model) {
+    final isDark = ThemeColors.isDark(context);
+    final accent = ThemeColors.accentPurple(context);
+    final surface = ThemeColors.surface(context);
+    final onSurface = ThemeColors.onSurface(context);
+    final border = ThemeColors.border(context, 0.2);
+
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.fromLTRB(10, 10, 10, 0),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: ThemeColors.primary,
+        color: surface,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: ThemeColors.black.withValues(alpha: 0.2),
-          width: 0.5,
+          color: border,
+          width: isDark ? 1.0 : 0.5,
         ),
       ),
       child: Column(
@@ -155,7 +161,7 @@ class _EnterState extends State<Enter> {
               fontSize: 11,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.6,
-              color: ThemeColors.black.withValues(alpha: 0.6),
+              color: ThemeColors.muted(context),
             ),
           ),
           const SizedBox(height: 6),
@@ -172,17 +178,16 @@ class _EnterState extends State<Enter> {
                       fontWeight: FontWeight.w500,
                       color: _defaultSetIds.contains(setItem.id)
                           ? Colors.white
-                          : ThemeColors.black,
+                          : onSurface,
                     ),
                   ),
                   selected: _defaultSetIds.contains(setItem.id),
                   showCheckmark: false,
-                  selectedColor: ThemeColors.secondary,
-                  backgroundColor: ThemeColors.primary,
+                  selectedColor: accent,
+                  backgroundColor: ThemeColors.elevated(context),
                   side: BorderSide(
-                    color: _defaultSetIds.contains(setItem.id)
-                        ? ThemeColors.secondary
-                        : ThemeColors.black.withValues(alpha: 0.2),
+                    color:
+                        _defaultSetIds.contains(setItem.id) ? accent : border,
                   ),
                   visualDensity: VisualDensity.compact,
                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -203,17 +208,17 @@ class _EnterState extends State<Enter> {
                   },
                 ),
               ActionChip(
-                label: const Text(
+                label: Text(
                   '+ New Set',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
-                    color: ThemeColors.secondary,
+                    color: accent,
                   ),
                 ),
-                backgroundColor: ThemeColors.secondary.withValues(alpha: 0.06),
+                backgroundColor: accent.withValues(alpha: 0.12),
                 side: BorderSide(
-                  color: ThemeColors.secondary.withValues(alpha: 0.45),
+                  color: accent.withValues(alpha: 0.45),
                 ),
                 visualDensity: VisualDensity.compact,
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -263,9 +268,9 @@ class _EnterState extends State<Enter> {
           appBar: ThemedAppBar(
             "Add New Vocabulary",
             actionButton: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.check_rounded,
-                color: ThemeColors.black,
+                color: ThemeColors.onSurface(context),
                 size: 30,
               ),
               onPressed: _handleSubmit,

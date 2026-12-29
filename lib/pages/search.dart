@@ -82,6 +82,11 @@ class _SearchState extends State<Search> {
   Widget _buildSetFilterRow(TermListModel model) {
     if (model.sets.isEmpty) return const SizedBox.shrink();
 
+    final accent = ThemeColors.accentPurple(context);
+    final surface = ThemeColors.surface(context);
+    final onSurface = ThemeColors.onSurface(context);
+    final border = ThemeColors.border(context, 0.2);
+
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: SingleChildScrollView(
@@ -96,19 +101,15 @@ class _SearchState extends State<Search> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
-                    color: _selectedSetId == null
-                        ? Colors.white
-                        : ThemeColors.black,
+                    color: _selectedSetId == null ? Colors.white : onSurface,
                   ),
                 ),
                 selected: _selectedSetId == null,
                 showCheckmark: false,
-                selectedColor: ThemeColors.secondary,
-                backgroundColor: ThemeColors.primary,
+                selectedColor: accent,
+                backgroundColor: surface,
                 side: BorderSide(
-                  color: _selectedSetId == null
-                      ? ThemeColors.secondary
-                      : ThemeColors.black.withValues(alpha: 0.2),
+                  color: _selectedSetId == null ? accent : border,
                 ),
                 visualDensity: VisualDensity.compact,
                 onSelected: (_) {
@@ -130,17 +131,15 @@ class _SearchState extends State<Search> {
                       fontWeight: FontWeight.w500,
                       color: _selectedSetId == setItem.id
                           ? Colors.white
-                          : ThemeColors.black,
+                          : onSurface,
                     ),
                   ),
                   selected: _selectedSetId == setItem.id,
                   showCheckmark: false,
-                  selectedColor: ThemeColors.secondary,
-                  backgroundColor: ThemeColors.primary,
+                  selectedColor: accent,
+                  backgroundColor: surface,
                   side: BorderSide(
-                    color: _selectedSetId == setItem.id
-                        ? ThemeColors.secondary
-                        : ThemeColors.black.withValues(alpha: 0.2),
+                    color: _selectedSetId == setItem.id ? accent : border,
                   ),
                   visualDensity: VisualDensity.compact,
                   onSelected: (_) {
@@ -248,7 +247,7 @@ class _SearchState extends State<Search> {
                           onConfirm: resetTermWait,
                         ).show(context);
                       },
-                      color: ThemeColors.secondary,
+                      color: ThemeColors.accentPurple(context),
                     ),
                     const SizedBox(
                       height: 20,
@@ -262,7 +261,7 @@ class _SearchState extends State<Search> {
                           onConfirm: deleteTerm,
                         ).show(context);
                       },
-                      color: ThemeColors.red,
+                      color: ThemeColors.accentRed(context),
                     ),
                   ],
                 ),

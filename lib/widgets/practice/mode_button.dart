@@ -8,76 +8,83 @@ class ModeButton extends StatelessWidget {
   final String name;
   final String tag;
 
-  const ModeButton(
-      {super.key,
-      required this.iconData,
-      required this.name,
-      required this.tag,
-      this.onPress,
-      this.bkgIconColor = ThemeColors.blue});
+  const ModeButton({
+    super.key,
+    required this.iconData,
+    required this.name,
+    required this.tag,
+    this.onPress,
+    this.bkgIconColor = ThemeColors.blue,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 100,
+      height: 74,
       decoration: BoxDecoration(
-        color: ThemeColors.primary,
-        // color: Colors.transparent,
-        borderRadius: const BorderRadius.all(Radius.circular(30)),
+        color: ThemeColors.surface(context),
+        borderRadius: const BorderRadius.all(Radius.circular(20)),
+        border: Border.all(color: ThemeColors.border(context, 0.12)),
         boxShadow: [
           BoxShadow(
-              blurRadius: 4,
-              offset: const Offset(0, 4),
-              color: Colors.black.withValues(alpha: .2))
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+            color: Colors.black.withValues(alpha: .12),
+          ),
         ],
       ),
       clipBehavior: Clip.hardEdge,
       child: Material(
-        // color: ThemeColors.primary,
         color: Colors.transparent,
-        // borderRadius: BorderRadius.all(Radius.circular(30)),
         child: InkWell(
           onTap: onPress,
           child: Row(
             children: [
               Container(
-                margin: const EdgeInsets.fromLTRB(25, 0, 15, 0),
-                padding: const EdgeInsets.all(10),
-                width: 60,
-                height: 60,
+                margin: const EdgeInsets.fromLTRB(16, 0, 14, 0),
+                padding: const EdgeInsets.all(8),
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
-                    color: bkgIconColor,
-                    borderRadius: const BorderRadius.all(Radius.circular(10))),
-                child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(100),
-                      border: Border.all(
-                          color: Colors.white,
-                          width: 2,
-                          strokeAlign: BorderSide.strokeAlignCenter),
-                    ),
-                    child: Icon(
-                      iconData,
-                      color: Colors.white,
-                      size: 30,
-                    )),
+                  color: bkgIconColor,
+                  borderRadius: const BorderRadius.all(Radius.circular(12)),
+                ),
+                child: Icon(
+                  iconData,
+                  color: Colors.white,
+                  size: 26,
+                ),
               ),
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name,
-                    style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.w500),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    tag,
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w300),
-                  ),
-                ],
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: ThemeColors.onSurface(context),
+                      ),
+                    ),
+                    Text(
+                      tag,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w300,
+                        color: ThemeColors.muted(context, 0.65),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(right: 16),
+                child: Icon(
+                  Icons.chevron_right_rounded,
+                  color: ThemeColors.muted(context),
+                ),
               ),
             ],
           ),
@@ -86,12 +93,3 @@ class ModeButton extends StatelessWidget {
     );
   }
 }
-
-/*
-
-child: ClipRRect(
-          borderRadius: const BorderRadius.only(
-              topRight: Radius.circular(20), topLeft: Radius.circular(20)),
-          child:
-
-          */

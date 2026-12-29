@@ -6,75 +6,109 @@ Future<String?> showSetNameDialog(
   String title = 'Create New Set',
   String confirmLabel = 'Create',
   String initialValue = '',
-}) async {
-  final controller = TextEditingController(text: initialValue);
-  final result = await showDialog<String>(
+}) {
+  return showDialog<String>(
     context: context,
-    builder: (dialogContext) {
-      return AlertDialog(
-        backgroundColor: ThemeColors.accent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
-          title,
-          style: const TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w500,
-            color: ThemeColors.black,
-          ),
-        ),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          textCapitalization: TextCapitalization.words,
-          decoration: InputDecoration(
-            hintText: 'e.g., Ch. 4 Travel',
-            filled: true,
-            fillColor: ThemeColors.primary,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(
-                color: ThemeColors.secondary.withValues(alpha: 0.4),
-              ),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: ThemeColors.secondary,
-                width: 1.5,
-              ),
-            ),
-          ),
-          onSubmitted: (value) {
-            final trimmed = value.trim();
-            if (trimmed.isNotEmpty) Navigator.pop(dialogContext, trimmed);
-          },
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text(
-              'Cancel',
-              style: TextStyle(color: ThemeColors.black),
-            ),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: ThemeColors.secondary,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(50),
-              ),
-            ),
-            onPressed: () {
-              final trimmed = controller.text.trim();
-              if (trimmed.isNotEmpty) Navigator.pop(dialogContext, trimmed);
-            },
-            child: Text(confirmLabel),
-          ),
-        ],
-      );
-    },
+    builder: (dialogContext) => _SetNameDialog(
+      title: title,
+      confirmLabel: confirmLabel,
+      initialValue: initialValue,
+    ),
   );
-  controller.dispose();
-  return result;
+}
+
+class _SetNameDialog extends StatefulWidget {
+  final String title;
+  final String confirmLabel;
+  final String initialValue;
+
+  const _SetNameDialog({
+    required this.title,
+    required this.confirmLabel,
+    required this.initialValue,
+  });
+
+  @override
+  State<_SetNameDialog> createState() => _SetNameDialogState();
+}
+
+class _SetNameDialogState extends State<_SetNameDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialValue);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final trimmed = _controller.text.trim();
+    if (trimmed.isNotEmpty) {
+      Navigator.pop(context, trimmed);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = ThemeColors.accentPurple(context);
+    return AlertDialog(
+      backgroundColor: ThemeColors.background(context),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: Text(
+        widget.title,
+        style: TextStyle(
+          fontSize: 22,
+          fontWeight: FontWeight.w500,
+          color: ThemeColors.onSurface(context),
+        ),
+      ),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        textCapitalization: TextCapitalization.words,
+        style: TextStyle(color: ThemeColors.onSurface(context)),
+        decoration: InputDecoration(
+          hintText: 'e.g., Ch. 4 Travel',
+          hintStyle: TextStyle(color: ThemeColors.muted(context)),
+          filled: true,
+          fillColor: ThemeColors.surface(context),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: accent.withValues(alpha: 0.4)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: accent, width: 1.5),
+          ),
+        ),
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(
+            'Cancel',
+            style: TextStyle(color: ThemeColors.onSurface(context)),
+          ),
+        ),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: accent,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(50),
+            ),
+          ),
+          onPressed: _submit,
+          child: Text(widget.confirmLabel),
+        ),
+      ],
+    );
+  }
 }

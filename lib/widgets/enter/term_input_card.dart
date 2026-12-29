@@ -54,6 +54,8 @@ class _TermInputCardState extends State<TermInputCard> {
     required void Function(String) onChangeLanguage,
   }) {
     TermWithHint data = widget._data;
+    final onSurface = ThemeColors.onSurface(context);
+    final blue = ThemeColors.accentBlue(context);
     return Column(
       children: [
         Container(
@@ -63,15 +65,21 @@ class _TermInputCardState extends State<TermInputCard> {
             decoration: InputDecoration(
               hintText: label == "Term" ? data.hint.term : data.hint.definition,
               hintStyle: TextStyle(
-                  color: ThemeColors.black.withValues(alpha: .4),
+                  color: ThemeColors.hint(context),
                   fontSize: 18,
                   fontStyle: FontStyle.italic),
-              border: const UnderlineInputBorder(
-                borderSide: BorderSide(color: ThemeColors.black),
+              enabledBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: ThemeColors.border(context, 0.45)),
+              ),
+              focusedBorder: UnderlineInputBorder(
+                borderSide: BorderSide(
+                  color: ThemeColors.accentPurple(context),
+                  width: 1.5,
+                ),
               ),
             ),
-            style: const TextStyle(
-                color: ThemeColors.black,
+            style: TextStyle(
+                color: onSurface,
                 fontWeight: FontWeight.w500,
                 fontSize: 18),
           ),
@@ -81,8 +89,8 @@ class _TermInputCardState extends State<TermInputCard> {
           children: [
             Text(
               label,
-              style: const TextStyle(
-                  color: ThemeColors.black,
+              style: TextStyle(
+                  color: ThemeColors.muted(context),
                   fontSize: 14,
                   fontWeight: FontWeight.w300),
             ),
@@ -93,8 +101,8 @@ class _TermInputCardState extends State<TermInputCard> {
               ).show(context),
               child: Text(
                 language,
-                style: const TextStyle(
-                    color: ThemeColors.blue, fontWeight: FontWeight.w500),
+                style: TextStyle(
+                    color: blue, fontWeight: FontWeight.w500),
               ),
             )
           ],
@@ -105,6 +113,9 @@ class _TermInputCardState extends State<TermInputCard> {
 
   Widget buildSetChips(Term termObj) {
     if (widget.availableSets.isEmpty) return const SizedBox.shrink();
+
+    final blue = ThemeColors.accentBlue(context);
+    final accent = ThemeColors.accentPurple(context);
 
     return Padding(
       padding: const EdgeInsets.only(top: 8),
@@ -120,16 +131,16 @@ class _TermInputCardState extends State<TermInputCard> {
                   fontSize: 11,
                   color: termObj.setIds.contains(setItem.id)
                       ? Colors.white
-                      : ThemeColors.blue,
+                      : blue,
                   fontWeight: FontWeight.w500,
                 ),
               ),
               selected: termObj.setIds.contains(setItem.id),
               showCheckmark: false,
-              selectedColor: ThemeColors.blue,
-              backgroundColor: ThemeColors.blue.withValues(alpha: 0.08),
+              selectedColor: blue,
+              backgroundColor: blue.withValues(alpha: 0.12),
               side: BorderSide(
-                color: ThemeColors.blue.withValues(alpha: 0.35),
+                color: blue.withValues(alpha: 0.4),
                 width: 0.8,
               ),
               visualDensity: VisualDensity.compact,
@@ -146,17 +157,17 @@ class _TermInputCardState extends State<TermInputCard> {
               },
             ),
           ActionChip(
-            label: const Text(
+            label: Text(
               '+',
               style: TextStyle(
                 fontSize: 12,
-                color: ThemeColors.secondary,
+                color: accent,
                 fontWeight: FontWeight.w600,
               ),
             ),
-            backgroundColor: ThemeColors.secondary.withValues(alpha: 0.06),
+            backgroundColor: accent.withValues(alpha: 0.12),
             side: BorderSide(
-              color: ThemeColors.secondary.withValues(alpha: 0.4),
+              color: accent.withValues(alpha: 0.45),
               width: 0.8,
             ),
             visualDensity: VisualDensity.compact,
@@ -172,16 +183,20 @@ class _TermInputCardState extends State<TermInputCard> {
   @override
   Widget build(BuildContext context) {
     Term termObj = widget._data.term;
+    final isDark = ThemeColors.isDark(context);
+    final surface = ThemeColors.surface(context);
+    final red = ThemeColors.accentRed(context);
+
     return Container(
       margin: const EdgeInsets.fromLTRB(10, 10, 10, 0),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: ThemeColors.black.withValues(alpha: .2),
-          width: .5,
+          color: ThemeColors.border(context, 0.2),
+          width: isDark ? 1.0 : .5,
           strokeAlign: BorderSide.strokeAlignCenter,
         ),
-        color: ThemeColors.primary,
+        color: surface,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -219,7 +234,7 @@ class _TermInputCardState extends State<TermInputCard> {
           ),
           Container(
             decoration: BoxDecoration(
-              border: Border.all(color: ThemeColors.red, width: 1),
+              border: Border.all(color: red, width: 1),
               shape: BoxShape.circle,
             ),
             margin: const EdgeInsets.only(left: 16, right: 20),
@@ -228,14 +243,15 @@ class _TermInputCardState extends State<TermInputCard> {
                 Radius.circular(25),
               ),
               child: Material(
+                color: surface,
                 child: IconButton(
                   onPressed: () => widget.onDelete(widget._data),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.delete_outline,
                     size: 30,
-                    color: ThemeColors.red,
+                    color: red,
                   ),
-                  color: ThemeColors.primary,
+                  color: red,
                 ),
               ),
             ),

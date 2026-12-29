@@ -30,19 +30,28 @@ class SessionSummary extends StatelessWidget {
     final accuracy = total == 0 ? 0.0 : correctCount / total;
     final percent = (accuracy * 100).round();
 
+    final onSurface = ThemeColors.onSurface(context);
+    final muted = ThemeColors.muted(context);
+    final surface = ThemeColors.surface(context);
+    final border = ThemeColors.border(context, 0.16);
+    final accent = ThemeColors.accentPurple(context);
+    final blue = ThemeColors.accentBlue(context);
+    final green = ThemeColors.accentGreen(context);
+    final red = ThemeColors.accentRed(context);
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Nice Work!',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 30,
               fontWeight: FontWeight.w600,
-              color: ThemeColors.black,
+              color: onSurface,
             ),
           ),
           const SizedBox(height: 16),
@@ -51,17 +60,23 @@ class SessionSummary extends StatelessWidget {
               width: 148,
               height: 148,
               child: CustomPaint(
-                painter: _ScoreRingPainter(accuracy: accuracy),
+                painter: _ScoreRingPainter(
+                  accuracy: accuracy,
+                  fillColor: green,
+                  trackColor: ThemeColors.isDark(context)
+                      ? ThemeColors.darkBorder
+                      : ThemeColors.black.withValues(alpha: 0.1),
+                ),
                 child: Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         '$percent%',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 34,
                           fontWeight: FontWeight.w600,
-                          color: ThemeColors.black,
+                          color: onSurface,
                           height: 1.0,
                         ),
                       ),
@@ -70,7 +85,7 @@ class SessionSummary extends StatelessWidget {
                         '$correctCount / $total',
                         style: TextStyle(
                           fontSize: 14,
-                          color: ThemeColors.black.withValues(alpha: 0.55),
+                          color: muted,
                         ),
                       ),
                     ],
@@ -86,7 +101,7 @@ class SessionSummary extends StatelessWidget {
                 child: _StatTile(
                   value: '$correctCount',
                   label: 'Correct',
-                  color: ThemeColors.green,
+                  color: green,
                 ),
               ),
               const SizedBox(width: 8),
@@ -94,7 +109,7 @@ class SessionSummary extends StatelessWidget {
                 child: _StatTile(
                   value: '$missedCount',
                   label: 'Missed',
-                  color: ThemeColors.red,
+                  color: red,
                 ),
               ),
               const SizedBox(width: 8),
@@ -102,7 +117,7 @@ class SessionSummary extends StatelessWidget {
                 child: _StatTile(
                   value: '$overriddenCount',
                   label: 'Overridden',
-                  color: ThemeColors.secondary,
+                  color: accent,
                 ),
               ),
             ],
@@ -113,11 +128,9 @@ class SessionSummary extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: ThemeColors.primary,
+                  color: surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: ThemeColors.black.withValues(alpha: 0.16),
-                  ),
+                  border: Border.all(color: border),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -128,7 +141,7 @@ class SessionSummary extends StatelessWidget {
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                         letterSpacing: 0.6,
-                        color: ThemeColors.black.withValues(alpha: 0.55),
+                        color: muted,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -137,7 +150,7 @@ class SessionSummary extends StatelessWidget {
                         itemCount: missedTerms.length,
                         separatorBuilder: (_, __) => Divider(
                           height: 12,
-                          color: ThemeColors.black.withValues(alpha: 0.08),
+                          color: ThemeColors.border(context, 0.08),
                         ),
                         itemBuilder: (context, index) {
                           final term = missedTerms[index];
@@ -149,9 +162,9 @@ class SessionSummary extends StatelessWidget {
                               Expanded(
                                 child: Text(
                                   '${term.term.item} · ${term.definition.item}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 15,
-                                    color: ThemeColors.black,
+                                    color: onSurface,
                                   ),
                                 ),
                               ),
@@ -162,20 +175,18 @@ class SessionSummary extends StatelessWidget {
                                     vertical: 3,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: ThemeColors.blue
-                                        .withValues(alpha: 0.1),
+                                    color: blue.withValues(alpha: 0.14),
                                     borderRadius: BorderRadius.circular(999),
                                     border: Border.all(
-                                      color: ThemeColors.blue
-                                          .withValues(alpha: 0.35),
+                                      color: blue.withValues(alpha: 0.4),
                                     ),
                                   ),
                                   child: Text(
                                     setName,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w500,
-                                      color: ThemeColors.blue,
+                                      color: blue,
                                     ),
                                   ),
                                 ),
@@ -192,7 +203,7 @@ class SessionSummary extends StatelessWidget {
             ElevatedButton(
               onPressed: onPracticeMissed,
               style: ElevatedButton.styleFrom(
-                backgroundColor: ThemeColors.secondary,
+                backgroundColor: accent,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
@@ -213,11 +224,11 @@ class SessionSummary extends StatelessWidget {
           OutlinedButton(
             onPressed: onDone,
             style: OutlinedButton.styleFrom(
-              foregroundColor: ThemeColors.black,
-              backgroundColor: ThemeColors.primary,
+              foregroundColor: onSurface,
+              backgroundColor: surface,
               padding: const EdgeInsets.symmetric(vertical: 14),
               side: BorderSide(
-                color: ThemeColors.black.withValues(alpha: 0.2),
+                color: ThemeColors.border(context, 0.2),
               ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(50),
@@ -254,10 +265,10 @@ class _StatTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
       decoration: BoxDecoration(
-        color: ThemeColors.primary,
+        color: ThemeColors.surface(context),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: ThemeColors.black.withValues(alpha: 0.14),
+          color: ThemeColors.border(context, 0.14),
         ),
       ),
       child: Column(
@@ -276,7 +287,7 @@ class _StatTile extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: 12,
-              color: ThemeColors.black.withValues(alpha: 0.55),
+              color: ThemeColors.muted(context),
             ),
           ),
         ],
@@ -287,8 +298,14 @@ class _StatTile extends StatelessWidget {
 
 class _ScoreRingPainter extends CustomPainter {
   final double accuracy;
+  final Color fillColor;
+  final Color trackColor;
 
-  const _ScoreRingPainter({required this.accuracy});
+  const _ScoreRingPainter({
+    required this.accuracy,
+    required this.fillColor,
+    required this.trackColor,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -301,12 +318,12 @@ class _ScoreRingPainter extends CustomPainter {
     );
 
     final trackPaint = Paint()
-      ..color = ThemeColors.black.withValues(alpha: 0.1)
+      ..color = trackColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth;
 
     final fillPaint = Paint()
-      ..color = ThemeColors.green
+      ..color = fillColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
@@ -323,6 +340,8 @@ class _ScoreRingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ScoreRingPainter oldDelegate) {
-    return oldDelegate.accuracy != accuracy;
+    return oldDelegate.accuracy != accuracy ||
+        oldDelegate.fillColor != fillColor ||
+        oldDelegate.trackColor != trackColor;
   }
 }

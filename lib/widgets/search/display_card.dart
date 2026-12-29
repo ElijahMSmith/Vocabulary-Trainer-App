@@ -80,19 +80,27 @@ class _DisplayCardState extends State<DisplayCard> {
     required String language,
     required void Function(String) onChangeLanguage,
   }) {
+    final onSurface = ThemeColors.onSurface(context);
+    final blue = ThemeColors.accentBlue(context);
     return Column(
       children: [
         Container(
           margin: const EdgeInsets.symmetric(vertical: 2.5),
           child: TextField(
             controller: controller,
-            decoration: const InputDecoration(
-              border: UnderlineInputBorder(
-                borderSide: BorderSide(color: ThemeColors.black),
+            decoration: InputDecoration(
+              enabledBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: ThemeColors.border(context, 0.45)),
+              ),
+              focusedBorder: UnderlineInputBorder(
+                borderSide: BorderSide(
+                  color: ThemeColors.accentPurple(context),
+                  width: 1.5,
+                ),
               ),
             ),
-            style: const TextStyle(
-              color: ThemeColors.black,
+            style: TextStyle(
+              color: onSurface,
               fontWeight: FontWeight.w400,
               fontSize: 24,
             ),
@@ -103,8 +111,8 @@ class _DisplayCardState extends State<DisplayCard> {
           children: [
             Text(
               label,
-              style: const TextStyle(
-                color: ThemeColors.black,
+              style: TextStyle(
+                color: ThemeColors.muted(context),
                 fontSize: 16,
                 fontWeight: FontWeight.w300,
               ),
@@ -121,7 +129,7 @@ class _DisplayCardState extends State<DisplayCard> {
               child: Text(
                 language,
                 style: TextStyle(
-                  color: ThemeColors.blue.withValues(
+                  color: blue.withValues(
                       alpha: language == "Not Selected" ? .4 : 1),
                   fontWeight: FontWeight.w500,
                   fontSize: 16,
@@ -140,11 +148,12 @@ class _DisplayCardState extends State<DisplayCard> {
 
     final choice = await showModalBottomSheet<int>(
       context: context,
-      backgroundColor: ThemeColors.accent,
+      backgroundColor: ThemeColors.elevated(context),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (sheetContext) {
+        final accent = ThemeColors.accentPurple(sheetContext);
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -152,28 +161,35 @@ class _DisplayCardState extends State<DisplayCard> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
+                Text(
                   'Add to Set',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w500,
+                    color: ThemeColors.onSurface(sheetContext),
+                  ),
                 ),
                 const SizedBox(height: 10),
                 for (final setItem in available)
                   ListTile(
-                    title: Text(setItem.name),
-                    leading: const Icon(Icons.label_outline,
-                        color: ThemeColors.secondary),
+                    title: Text(
+                      setItem.name,
+                      style: TextStyle(
+                        color: ThemeColors.onSurface(sheetContext),
+                      ),
+                    ),
+                    leading: Icon(Icons.label_outline, color: accent),
                     onTap: () => Navigator.pop(sheetContext, setItem.id),
                   ),
                 ListTile(
-                  title: const Text(
+                  title: Text(
                     'Create New Set...',
                     style: TextStyle(
-                      color: ThemeColors.secondary,
+                      color: accent,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  leading: const Icon(Icons.add_rounded,
-                      color: ThemeColors.secondary),
+                  leading: Icon(Icons.add_rounded, color: accent),
                   onTap: () => Navigator.pop(sheetContext, -1),
                 ),
               ],
@@ -199,6 +215,8 @@ class _DisplayCardState extends State<DisplayCard> {
   Widget _buildSetRow(Term data) {
     return Consumer<TermListModel>(
       builder: (context, model, child) {
+        final blue = ThemeColors.accentBlue(context);
+        final accent = ThemeColors.accentPurple(context);
         final assigned = model.sets
             .where((s) => data.setIds.contains(s.id))
             .toList();
@@ -213,7 +231,7 @@ class _DisplayCardState extends State<DisplayCard> {
                   fontSize: 10.5,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.6,
-                  color: ThemeColors.black.withValues(alpha: 0.55),
+                  color: ThemeColors.muted(context),
                 ),
               ),
               const SizedBox(height: 6),
@@ -225,17 +243,16 @@ class _DisplayCardState extends State<DisplayCard> {
                     InputChip(
                       label: Text(
                         setItem.name,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: ThemeColors.blue,
+                          color: blue,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      deleteIconColor: ThemeColors.blue,
-                      backgroundColor:
-                          ThemeColors.blue.withValues(alpha: 0.08),
+                      deleteIconColor: blue,
+                      backgroundColor: blue.withValues(alpha: 0.14),
                       side: BorderSide(
-                        color: ThemeColors.blue.withValues(alpha: 0.35),
+                        color: blue.withValues(alpha: 0.4),
                       ),
                       visualDensity: VisualDensity.compact,
                       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -246,18 +263,17 @@ class _DisplayCardState extends State<DisplayCard> {
                       },
                     ),
                   ActionChip(
-                    label: const Text(
+                    label: Text(
                       '+ Add Set',
                       style: TextStyle(
                         fontSize: 12,
-                        color: ThemeColors.secondary,
+                        color: accent,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    backgroundColor:
-                        ThemeColors.secondary.withValues(alpha: 0.06),
+                    backgroundColor: accent.withValues(alpha: 0.12),
                     side: BorderSide(
-                      color: ThemeColors.secondary.withValues(alpha: 0.45),
+                      color: accent.withValues(alpha: 0.45),
                     ),
                     visualDensity: VisualDensity.compact,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -275,15 +291,16 @@ class _DisplayCardState extends State<DisplayCard> {
   @override
   Widget build(BuildContext context) {
     Term? data = widget._data;
+    final isDark = ThemeColors.isDark(context);
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: ThemeColors.black.withValues(alpha: .2),
-          width: .5,
+          color: ThemeColors.border(context, 0.2),
+          width: isDark ? 1.0 : .5,
           strokeAlign: BorderSide.strokeAlignCenter,
         ),
-        color: ThemeColors.primary,
+        color: ThemeColors.surface(context),
       ),
       padding: const EdgeInsets.only(bottom: 10, left: 20, right: 20),
       child: Column(
@@ -320,7 +337,7 @@ class _DisplayCardState extends State<DisplayCard> {
           Text(
             getStatusText(),
             style: TextStyle(
-              color: ThemeColors.secondary.withValues(alpha: .4),
+              color: ThemeColors.accentPurple(context).withValues(alpha: .65),
               fontSize: 16,
               fontWeight: FontWeight.w400,
             ),

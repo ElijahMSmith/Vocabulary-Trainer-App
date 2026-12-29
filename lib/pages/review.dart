@@ -205,7 +205,9 @@ class _ReviewingState extends State<Review> {
             LinearProgressIndicator(
               value: progress,
               minHeight: 5,
-              backgroundColor: ThemeColors.black.withValues(alpha: 0.1),
+              backgroundColor: ThemeColors.isDark(context)
+                  ? ThemeColors.darkBorder
+                  : ThemeColors.black.withValues(alpha: 0.1),
               valueColor: AlwaysStoppedAnimation<Color>(barColor),
             ),
           Expanded(

@@ -71,16 +71,22 @@ class _LanguageSelectorState extends State<LanguageSelector>
     super.dispose();
   }
 
-  List<Widget> makeLanguageWidgets(List<String> languages, String filter) {
+  List<Widget> makeLanguageWidgets(
+    BuildContext context,
+    List<String> languages,
+    String filter,
+  ) {
+    final accent = ThemeColors.accentPurple(context);
+    final surface = ThemeColors.surface(context);
+    final onSurface = ThemeColors.onSurface(context);
+
     return languages
         .where((l) => l.toLowerCase().contains(filter.toLowerCase()))
         .map<Widget>(
           (language) => SizedBox(
             height: TILE_HEIGHT,
             child: Material(
-              color: widget.currentSelection == language
-                  ? ThemeColors.secondary
-                  : ThemeColors.primary,
+              color: widget.currentSelection == language ? accent : surface,
               child: ListTile(
                 title: Text(
                   language,
@@ -88,8 +94,8 @@ class _LanguageSelectorState extends State<LanguageSelector>
                     fontSize: 24,
                     fontWeight: FontWeight.w300,
                     color: widget.currentSelection == language
-                        ? ThemeColors.primary
-                        : ThemeColors.black,
+                        ? Colors.white
+                        : onSurface,
                   ),
                 ),
                 onTap: () {
@@ -108,6 +114,12 @@ class _LanguageSelectorState extends State<LanguageSelector>
     double LANGUAGE_SELECTOR_HEIGHT = 225;
     debugPrint("Rebuilding selector");
 
+    final accent = ThemeColors.accentPurple(context);
+    final elevated = ThemeColors.elevated(context);
+    final surface = ThemeColors.surface(context);
+    final onSurface = ThemeColors.onSurface(context);
+    final muted = ThemeColors.muted(context, 0.7);
+
     return Consumer<TermListModel>(builder: (context, termModel, child) {
       List<String> nMostRecentList = termModel.getNMostRecent(7);
 
@@ -119,7 +131,7 @@ class _LanguageSelectorState extends State<LanguageSelector>
           child: Stack(
             children: [
               ModalBarrier(
-                color: ThemeColors.black.withValues(alpha: .6),
+                color: Colors.black.withValues(alpha: .6),
                 dismissible: true,
                 onDismiss: () {
                   _opacityAnimationController
@@ -132,11 +144,14 @@ class _LanguageSelectorState extends State<LanguageSelector>
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Container(
                     width: MediaQuery.of(context).size.width * .85,
-                    decoration: const BoxDecoration(
-                      borderRadius: BorderRadius.all(
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.all(
                         Radius.circular(30),
                       ),
-                      color: ThemeColors.accent,
+                      color: elevated,
+                      border: ThemeColors.isDark(context)
+                          ? Border.all(color: ThemeColors.darkBorder)
+                          : null,
                     ),
                     padding: const EdgeInsets.symmetric(
                       vertical: 30,
@@ -147,10 +162,10 @@ class _LanguageSelectorState extends State<LanguageSelector>
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text(
+                        Text(
                           "Select a Language",
                           style: TextStyle(
-                            color: ThemeColors.black,
+                            color: onSurface,
                             fontSize: 32,
                             fontWeight: FontWeight.w500,
                           ),
@@ -159,17 +174,17 @@ class _LanguageSelectorState extends State<LanguageSelector>
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.arrow_drop_up,
                               size: 48,
-                              color: ThemeColors.secondary,
+                              color: accent,
                             ),
                             Container(
                               height: LANGUAGE_SELECTOR_HEIGHT,
                               decoration: BoxDecoration(
-                                color: ThemeColors.primary,
+                                color: surface,
                                 border: Border.all(
-                                  color: ThemeColors.secondary.withValues(alpha: .4),
+                                  color: accent.withValues(alpha: .45),
                                   width: 1,
                                   strokeAlign: BorderSide.strokeAlignCenter,
                                 ),
@@ -187,7 +202,6 @@ class _LanguageSelectorState extends State<LanguageSelector>
                                       if (widget.currentSelection != null &&
                                           !nMostRecentList.contains(
                                               widget.currentSelection)) {
-                                        // Stupid code that centers the selected language
                                         return (nMostRecentList.length +
                                                     allLanguages.indexOf(widget
                                                         .currentSelection!)) *
@@ -207,19 +221,18 @@ class _LanguageSelectorState extends State<LanguageSelector>
                                         child: Text(
                                           "Most Recently Used:",
                                           style: TextStyle(
-                                            color: ThemeColors.black
-                                                .withValues(alpha: .7),
+                                            color: muted,
                                             height: 2,
                                           ),
                                         ),
                                       ),
                                       ...makeLanguageWidgets(
+                                        context,
                                         nMostRecentList,
                                         filter,
                                       ),
-                                      // Always render full list
-                                      const Divider(
-                                        color: Colors.black,
+                                      Divider(
+                                        color: ThemeColors.border(context, 0.3),
                                         thickness: 0.5,
                                         height: 0.5,
                                       ),
@@ -231,13 +244,13 @@ class _LanguageSelectorState extends State<LanguageSelector>
                                       child: Text(
                                         "All Languages:",
                                         style: TextStyle(
-                                          color:
-                                              ThemeColors.black.withValues(alpha: .7),
+                                          color: muted,
                                           height: 2,
                                         ),
                                       ),
                                     ),
                                     ...makeLanguageWidgets(
+                                      context,
                                       allLanguages,
                                       filter,
                                     ),
@@ -245,19 +258,29 @@ class _LanguageSelectorState extends State<LanguageSelector>
                                 ),
                               ),
                             ),
-                            const Icon(
+                            Icon(
                               Icons.arrow_drop_down,
                               size: 48,
-                              color: ThemeColors.secondary,
+                              color: accent,
                             ),
                           ],
                         ),
                         SearchBar(
                           hintText: "Or Search Directly",
                           controller: _controller,
-                          textStyle: const WidgetStatePropertyAll(
+                          backgroundColor: WidgetStatePropertyAll(
+                            ThemeColors.inputFill(context),
+                          ),
+                          hintStyle: WidgetStatePropertyAll(
                             TextStyle(
                               fontSize: 18,
+                              color: ThemeColors.hint(context),
+                            ),
+                          ),
+                          textStyle: WidgetStatePropertyAll(
+                            TextStyle(
+                              fontSize: 18,
+                              color: onSurface,
                             ),
                           ),
                           elevation: const WidgetStatePropertyAll(0),
@@ -265,7 +288,7 @@ class _LanguageSelectorState extends State<LanguageSelector>
                             RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
                               side: BorderSide(
-                                color: ThemeColors.secondary.withValues(alpha: .4),
+                                color: accent.withValues(alpha: .45),
                                 width: 1,
                                 style: BorderStyle.solid,
                               ),

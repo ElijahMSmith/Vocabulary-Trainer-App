@@ -83,10 +83,11 @@ class _ConfirmationDialogueState extends State<ConfirmationDialogue>
         setState(() {
           bool newVal = shouldConfirmBeEnabled(_confirmController.value.text);
 
-          if (!confirmButtonEnabled && newVal)
+          if (!confirmButtonEnabled && newVal) {
             _confirmAnimationController.forward();
-          else if (confirmButtonEnabled && !newVal)
+          } else if (confirmButtonEnabled && !newVal) {
             _confirmAnimationController.reverse();
+          }
 
           confirmButtonEnabled = newVal;
         });
@@ -145,6 +146,9 @@ class _ConfirmationDialogueState extends State<ConfirmationDialogue>
 
   @override
   Widget build(BuildContext context) {
+    final onSurface = ThemeColors.onSurface(context);
+    final isDark = ThemeColors.isDark(context);
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: FadeTransition(
@@ -152,7 +156,7 @@ class _ConfirmationDialogueState extends State<ConfirmationDialogue>
         child: Stack(
           children: [
             ModalBarrier(
-              color: ThemeColors.black.withValues(alpha: .6),
+              color: Colors.black.withValues(alpha: .6),
               dismissible: true,
               onDismiss: () {
                 _opacityAnimationController
@@ -163,11 +167,13 @@ class _ConfirmationDialogueState extends State<ConfirmationDialogue>
             Center(
               child: Container(
                 width: MediaQuery.of(context).size.width * .85,
-                decoration: const BoxDecoration(
-                  borderRadius: BorderRadius.all(
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.all(
                     Radius.circular(30),
                   ),
-                  color: ThemeColors.accent,
+                  color: ThemeColors.elevated(context),
+                  border:
+                      isDark ? Border.all(color: ThemeColors.darkBorder) : null,
                 ),
                 padding:
                     const EdgeInsets.symmetric(vertical: 30, horizontal: 30),
@@ -178,8 +184,8 @@ class _ConfirmationDialogueState extends State<ConfirmationDialogue>
                   children: [
                     Text(
                       widget.title,
-                      style: const TextStyle(
-                        color: ThemeColors.black,
+                      style: TextStyle(
+                        color: onSurface,
                         fontSize: 38,
                         fontWeight: FontWeight.w700,
                       ),
@@ -188,8 +194,8 @@ class _ConfirmationDialogueState extends State<ConfirmationDialogue>
                     const SizedBox(height: 25),
                     Text(
                       widget.bodyText,
-                      style: const TextStyle(
-                        color: ThemeColors.black,
+                      style: TextStyle(
+                        color: onSurface,
                         fontSize: 22,
                         fontWeight: FontWeight.w500,
                       ),
@@ -202,16 +208,24 @@ class _ConfirmationDialogueState extends State<ConfirmationDialogue>
                         decoration: InputDecoration(
                           hintText: "CONFIRM",
                           hintStyle: TextStyle(
-                            color: ThemeColors.black.withValues(alpha: .4),
+                            color: ThemeColors.hint(context),
                             fontWeight: FontWeight.w500,
                             fontSize: 20,
                           ),
-                          border: const UnderlineInputBorder(
-                            borderSide: BorderSide(color: ThemeColors.black),
+                          enabledBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(
+                              color: ThemeColors.border(context, 0.45),
+                            ),
+                          ),
+                          focusedBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(
+                              color: ThemeColors.accentPurple(context),
+                              width: 1.5,
+                            ),
                           ),
                         ),
-                        style: const TextStyle(
-                          color: ThemeColors.black,
+                        style: TextStyle(
+                          color: onSurface,
                           fontWeight: FontWeight.w500,
                           fontSize: 20,
                         ),

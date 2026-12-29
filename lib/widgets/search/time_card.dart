@@ -12,6 +12,7 @@ class TimeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeColors.isDark(context);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
       child: Column(
@@ -21,10 +22,10 @@ class TimeCard extends StatelessWidget {
           Text(
             headerText,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w300,
-              color: ThemeColors.black,
+              color: ThemeColors.muted(context),
             ),
           ),
           Expanded(
@@ -34,19 +35,20 @@ class TimeCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: ThemeColors.black.withValues(alpha: .2),
-                    width: .5,
+                    color: ThemeColors.border(context, 0.2),
+                    width: isDark ? 1.0 : .5,
                     strokeAlign: BorderSide.strokeAlignCenter,
                   ),
-                  color: ThemeColors.primary,
+                  color: ThemeColors.surface(context),
                 ),
                 child: Center(
                   child: Text(
                     insideText,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 32,
                       fontWeight: FontWeight.w500,
+                      color: ThemeColors.onSurface(context),
                     ),
                   ),
                 ),
@@ -56,10 +58,10 @@ class TimeCard extends StatelessWidget {
           Text(
             trailingText,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w300,
-              color: ThemeColors.black,
+              color: ThemeColors.muted(context),
             ),
           )
         ],

@@ -33,10 +33,23 @@ class _SearchBarState extends State<TermSearchBar> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = ThemeColors.isDark(context);
     var inputBorder = OutlineInputBorder(
       borderSide: BorderSide(
-        color: ThemeColors.black.withValues(alpha: .2),
-        width: 0.5,
+        color: ThemeColors.border(context, 0.2),
+        width: isDark ? 1.0 : 0.5,
+        strokeAlign: BorderSide.strokeAlignCenter,
+      ),
+      borderRadius: const BorderRadius.all(
+        Radius.circular(50),
+      ),
+    );
+    var focusedBorder = OutlineInputBorder(
+      borderSide: BorderSide(
+        color: isDark
+            ? ThemeColors.accentPurple(context)
+            : ThemeColors.border(context, 0.2),
+        width: isDark ? 1.2 : 0.5,
         strokeAlign: BorderSide.strokeAlignCenter,
       ),
       borderRadius: const BorderRadius.all(
@@ -67,19 +80,19 @@ class _SearchBarState extends State<TermSearchBar> {
               focusNode: _focusNode,
               onTapOutside: (event) =>
                   FocusManager.instance.primaryFocus?.unfocus(),
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w400,
                 fontSize: 18,
-                color: ThemeColors.black,
+                color: ThemeColors.onSurface(context),
               ),
               textAlign: TextAlign.start,
               decoration: InputDecoration(
                 contentPadding: const EdgeInsets.all(0.0),
                 filled: true,
-                fillColor: ThemeColors.primary,
+                fillColor: ThemeColors.inputFill(context),
                 prefixIcon: Icon(
                   Icons.search_rounded,
-                  color: ThemeColors.black.withValues(alpha: .4),
+                  color: ThemeColors.hint(context),
                 ),
                 suffixIcon: MaterialButton(
                   shape: const CircleBorder(),
@@ -87,7 +100,7 @@ class _SearchBarState extends State<TermSearchBar> {
                   onPressed: () => _controller.clear(),
                   child: Icon(
                     Icons.close_rounded,
-                    color: ThemeColors.black.withValues(alpha: .4),
+                    color: ThemeColors.hint(context),
                     size: 20,
                   ),
                 ),
@@ -95,10 +108,10 @@ class _SearchBarState extends State<TermSearchBar> {
                 hintStyle: TextStyle(
                   fontWeight: FontWeight.w300,
                   fontSize: 18,
-                  color: ThemeColors.black.withValues(alpha: .4),
+                  color: ThemeColors.hint(context),
                 ),
                 enabledBorder: inputBorder,
-                focusedBorder: inputBorder,
+                focusedBorder: focusedBorder,
               ),
             );
           },
@@ -108,13 +121,14 @@ class _SearchBarState extends State<TermSearchBar> {
               child: SizedBox(
                 width: constraints.maxWidth,
                 child: Material(
-                  elevation: 4,
+                  color: ThemeColors.elevated(context),
+                  elevation: isDark ? 0 : 4,
                   clipBehavior: Clip.antiAlias,
                   shape: RoundedRectangleBorder(
                     borderRadius: const BorderRadius.all(Radius.circular(10)),
                     side: BorderSide(
-                      color: ThemeColors.black.withValues(alpha: .4),
-                      width: 0.5,
+                      color: ThemeColors.border(context, 0.4),
+                      width: isDark ? 1.0 : 0.5,
                     ),
                   ),
                   child: Column(
@@ -124,9 +138,9 @@ class _SearchBarState extends State<TermSearchBar> {
                       return ListTile(
                         title: Text(
                           term.displayString,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
-                            color: ThemeColors.black,
+                            color: ThemeColors.onSurface(context),
                             fontWeight: FontWeight.w400,
                           ),
                         ),

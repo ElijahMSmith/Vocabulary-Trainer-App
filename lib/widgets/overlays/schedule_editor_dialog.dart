@@ -33,70 +33,13 @@ class _ScheduleEditorDialogState extends State<_ScheduleEditorDialog> {
   }
 
   Future<void> _editOrAddDay({int? index}) async {
-    final controller = TextEditingController(
-      text: index == null ? '' : _intervals[index].toString(),
-    );
     final result = await showDialog<int>(
       context: context,
-      builder: (innerContext) {
-        return AlertDialog(
-          backgroundColor: ThemeColors.accent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-          title: Text(
-            index == null ? 'Add Wait Interval' : 'Edit Wait Interval',
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
-          ),
-          content: TextField(
-            controller: controller,
-            autofocus: true,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(
-              labelText: 'Days',
-              hintText: 'e.g., 14',
-              filled: true,
-              fillColor: ThemeColors.primary,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            onSubmitted: (val) {
-              final parsed = int.tryParse(val.trim());
-              if (parsed != null && parsed >= 0) {
-                Navigator.pop(innerContext, parsed);
-              }
-            },
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(innerContext),
-              child: const Text(
-                'Cancel',
-                style: TextStyle(color: ThemeColors.black),
-              ),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: ThemeColors.secondary,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(50),
-                ),
-              ),
-              onPressed: () {
-                final parsed = int.tryParse(controller.text.trim());
-                if (parsed != null && parsed >= 0) {
-                  Navigator.pop(innerContext, parsed);
-                }
-              },
-              child: Text(index == null ? 'Add' : 'Save'),
-            ),
-          ],
-        );
-      },
+      builder: (_) => _DayIntervalDialog(
+        isEditing: index != null,
+        initialValue: index == null ? '' : _intervals[index].toString(),
+      ),
     );
-    controller.dispose();
     if (result == null || !mounted) return;
     setState(() {
       if (index == null) {
@@ -109,16 +52,17 @@ class _ScheduleEditorDialogState extends State<_ScheduleEditorDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final accent = ThemeColors.accentPurple(context);
     return AlertDialog(
-      backgroundColor: ThemeColors.accent,
+      backgroundColor: ThemeColors.background(context),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-      title: const Text(
+      title: Text(
         'Practice Schedule',
         textAlign: TextAlign.center,
         style: TextStyle(
           fontSize: 22,
           fontWeight: FontWeight.w500,
-          color: ThemeColors.black,
+          color: ThemeColors.onSurface(context),
         ),
       ),
       content: Column(
@@ -129,7 +73,7 @@ class _ScheduleEditorDialogState extends State<_ScheduleEditorDialog> {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 13,
-              color: ThemeColors.black.withValues(alpha: 0.65),
+              color: ThemeColors.muted(context, 0.65),
             ),
           ),
           const SizedBox(height: 12),
@@ -137,11 +81,9 @@ class _ScheduleEditorDialogState extends State<_ScheduleEditorDialog> {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: ThemeColors.primary,
+              color: ThemeColors.surface(context),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: ThemeColors.black.withValues(alpha: 0.14),
-              ),
+              border: Border.all(color: ThemeColors.border(context, 0.14)),
             ),
             child: Wrap(
               spacing: 6,
@@ -157,7 +99,7 @@ class _ScheduleEditorDialogState extends State<_ScheduleEditorDialog> {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    backgroundColor: ThemeColors.secondary,
+                    backgroundColor: accent,
                     deleteIconColor: Colors.white,
                     side: BorderSide.none,
                     onPressed: () => _editOrAddDay(index: i),
@@ -166,18 +108,15 @@ class _ScheduleEditorDialogState extends State<_ScheduleEditorDialog> {
                         : () => setState(() => _intervals.removeAt(i)),
                   ),
                 ActionChip(
-                  label: const Text(
+                  label: Text(
                     '+ Day',
                     style: TextStyle(
-                      color: ThemeColors.secondary,
+                      color: accent,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  backgroundColor:
-                      ThemeColors.secondary.withValues(alpha: 0.06),
-                  side: BorderSide(
-                    color: ThemeColors.secondary.withValues(alpha: 0.45),
-                  ),
+                  backgroundColor: accent.withValues(alpha: 0.08),
+                  side: BorderSide(color: accent.withValues(alpha: 0.45)),
                   onPressed: () => _editOrAddDay(),
                 ),
               ],
@@ -189,7 +128,7 @@ class _ScheduleEditorDialogState extends State<_ScheduleEditorDialog> {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 11.5,
-              color: ThemeColors.black.withValues(alpha: 0.55),
+              color: ThemeColors.muted(context),
             ),
           ),
         ],
@@ -201,9 +140,9 @@ class _ScheduleEditorDialogState extends State<_ScheduleEditorDialog> {
             setState(() => _intervals = List<int>.from(DEFAULT_SCHEDULE));
           },
           style: OutlinedButton.styleFrom(
-            foregroundColor: ThemeColors.black,
-            backgroundColor: ThemeColors.primary,
-            side: BorderSide(color: ThemeColors.black.withValues(alpha: 0.2)),
+            foregroundColor: ThemeColors.onSurface(context),
+            backgroundColor: ThemeColors.surface(context),
+            side: BorderSide(color: ThemeColors.border(context, 0.2)),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(50),
             ),
@@ -222,6 +161,95 @@ class _ScheduleEditorDialogState extends State<_ScheduleEditorDialog> {
             ),
           ),
           child: const Text('Save'),
+        ),
+      ],
+    );
+  }
+}
+
+class _DayIntervalDialog extends StatefulWidget {
+  final bool isEditing;
+  final String initialValue;
+
+  const _DayIntervalDialog({
+    required this.isEditing,
+    required this.initialValue,
+  });
+
+  @override
+  State<_DayIntervalDialog> createState() => _DayIntervalDialogState();
+}
+
+class _DayIntervalDialogState extends State<_DayIntervalDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialValue);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final parsed = int.tryParse(_controller.text.trim());
+    if (parsed != null && parsed >= 0) {
+      Navigator.pop(context, parsed);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = ThemeColors.accentPurple(context);
+    return AlertDialog(
+      backgroundColor: ThemeColors.background(context),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      title: Text(
+        widget.isEditing ? 'Edit Wait Interval' : 'Add Wait Interval',
+        style: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w500,
+          color: ThemeColors.onSurface(context),
+        ),
+      ),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        keyboardType: TextInputType.number,
+        style: TextStyle(color: ThemeColors.onSurface(context)),
+        decoration: InputDecoration(
+          labelText: 'Days',
+          hintText: 'e.g., 14',
+          filled: true,
+          fillColor: ThemeColors.surface(context),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(
+            'Cancel',
+            style: TextStyle(color: ThemeColors.onSurface(context)),
+          ),
+        ),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: accent,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(50),
+            ),
+          ),
+          onPressed: _submit,
+          child: Text(widget.isEditing ? 'Save' : 'Add'),
         ),
       ],
     );
